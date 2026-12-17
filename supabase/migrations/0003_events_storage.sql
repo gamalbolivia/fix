@@ -34,6 +34,9 @@ insert into storage.buckets (id, name, public) values ('evidence', 'evidence', f
 
 create policy evidence_insert on storage.objects for insert to authenticated
   with check (bucket_id = 'evidence');
+-- Reintentar un envío vuelve a subir la nota de voz con upsert: el autor puede reemplazar sus propios archivos.
+create policy evidence_update on storage.objects for update to authenticated
+  using (bucket_id = 'evidence' and owner = auth.uid()) with check (bucket_id = 'evidence' and owner = auth.uid());
 create policy evidence_read on storage.objects for select to authenticated
   using (bucket_id = 'evidence' and (
     owner = auth.uid()
