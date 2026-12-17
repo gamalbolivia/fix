@@ -3,7 +3,7 @@ export function LogoMark({ size = 36 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true" focusable="false">
       <path d="M32 2C19.8 2 10 11.8 10 24c0 15.5 22 38 22 38s22-22.5 22-38C54 11.8 44.2 2 32 2z" fill="#FFC400" />
-      <g transform="translate(32 24) rotate(45) scale(1.2)" fill="#111111"><rect x="-3" y="-8" width="6" height="23.25" rx="3"/><circle cx="0" cy="-7.75" r="7.5"/><rect x="-2.8" y="-15.5" width="5.6" height="9" fill="#FFC400"/></g>
+      <g transform="translate(32 24) rotate(45)" fill="#111111"><rect x="-3.2" y="0" width="6.4" height="19" rx="3.2"/><circle cx="0" cy="0" r="8.2"/><rect x="-3" y="-9" width="6" height="9.5" fill="#FFC400"/></g>
     </svg>
   );
 }

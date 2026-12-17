@@ -33,13 +33,13 @@ export function AppMenu() {
       <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-2" ref={box}>
         <a href="/" aria-label={`${t("appName")} — ${t("menuReport")}`}><Logo /></a>
         <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-controls="app-menu"
-          aria-label={open ? t("menuClose") : t("menuOpen")} className="fix-btn-secondary !min-h-12 !min-w-12 !px-3">
-          <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
+          aria-label={open ? t("menuClose") : t("menuOpen")} className="inline-flex min-h-12 min-w-12 items-center justify-center rounded-lg border border-white/30 bg-black text-white hover:border-[#FFC400] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFC400]">
+          <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#FFFFFF" strokeWidth="2.5" strokeLinecap="round">
             {open ? <path d="M5 5l14 14M19 5L5 19" /> : <path d="M4 7h16M4 12h16M4 17h16" />}
           </svg>
         </button>
         {open ? (
-          <nav id="app-menu" aria-label="Menú principal" className="fix-card absolute right-4 top-full mt-1 w-64 !p-1 shadow-lg">
+          <nav id="app-menu" aria-label="Menú principal" className="absolute right-4 top-full mt-1 w-64 rounded-xl border-2 border-black bg-white p-1 text-[#111111] shadow-lg">
             <ul>
               {LINKS.map((l) => (
                 <li key={l.href}>
