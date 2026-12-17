@@ -40,8 +40,14 @@ export function createCitizenDeps(): ReportFormDeps {
     enqueue: enqueueReport,
     support: (id) => supportReport(id, getClient()),
     async saveContact(reportId, contact) {
-      const { error } = await getClient().from("report_contacts").upsert({ report_id: reportId, email: contact.email ?? null, phone: contact.phone ?? null });
-      if (error) throw error;
+      // No usamos upsert: PostgREST también actualizaría report_id, columna sin permiso de UPDATE.
+      const client = getClient();
+      const row = { email: contact.email ?? null, phone: contact.phone ?? null };
+      const ins = await client.from("report_contacts").insert({ report_id: reportId, ...row });
+      if (!ins.error) return;
+      if (ins.error.code !== "23505") throw ins.error;
+      const upd = await client.from("report_contacts").update(row).eq("report_id", reportId);
+      if (upd.error) throw upd.error;
     },
   };
 }
