@@ -11,10 +11,19 @@ describe("session cookie", () => {
 });
 
 describe("routeDecision", () => {
-  test("protected routes redirect to /entrar when signed out, keeping the destination", () => {
-    for (const p of ["/reportar", "/mis-reclamos", "/reclamo/abc", "/cerca", "/notificaciones", "/panel", "/panel/reclamo/1"]) {
+  test("citizen routes open an anonymous session when signed out: reporting needs no registration", () => {
+    for (const p of ["/reportar", "/mis-reclamos", "/reclamo/abc", "/cerca", "/notificaciones"]) {
+      expect(routeDecision(p, false)).toEqual({ action: "anonymous" });
+    }
+  });
+  test("the staff panel still requires a real sign in, keeping the destination", () => {
+    for (const p of ["/panel", "/panel/reclamo/1"]) {
       expect(routeDecision(p, false)).toEqual({ action: "redirect", to: `/entrar?next=${encodeURIComponent(p)}` });
     }
+  });
+  test("an anonymous session cannot enter the staff panel", () => {
+    expect(routeDecision("/panel", true, true)).toEqual({ action: "redirect", to: `/entrar?next=${encodeURIComponent("/panel")}` });
+    expect(routeDecision("/reportar", true, true)).toEqual({ action: "next" });
   });
   test("public routes never redirect", () => {
     for (const p of ["/", "/entrar", "/privacidad", "/manifest.webmanifest", "/icon.svg", "/sw.js", "/auth/callback"]) {
@@ -24,6 +33,7 @@ describe("routeDecision", () => {
   test("signed in users pass, and /entrar sends them to /reportar", () => {
     expect(routeDecision("/mis-reclamos", true)).toEqual({ action: "next" });
     expect(routeDecision("/entrar", true)).toEqual({ action: "redirect", to: "/reportar" });
+    expect(routeDecision("/entrar", true, true)).toEqual({ action: "next" });
   });
 });
 

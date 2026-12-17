@@ -16,7 +16,17 @@ export async function proxy(request: NextRequest) {
     },
   });
   const { data } = await supabase.auth.getUser();
-  const decision = routeDecision(request.nextUrl.pathname, Boolean(data.user));
+  const decision = routeDecision(request.nextUrl.pathname, Boolean(data.user), Boolean(data.user?.is_anonymous));
+  if (decision.action === "anonymous") {
+    // Reportar no exige registro: abrimos una sesión anónima (cookie persistente).
+    const { error } = await supabase.auth.signInAnonymously();
+    if (!error) return response;
+    // Si no se puede (límite o desactivado), se cae al ingreso por correo.
+    const to = new URL(`/entrar?next=${encodeURIComponent(request.nextUrl.pathname)}`, request.url);
+    const redirect = NextResponse.redirect(to);
+    response.cookies.getAll().forEach((c) => redirect.cookies.set(c));
+    return redirect;
+  }
   if (decision.action === "redirect") {
     const url = new URL(decision.to, request.url);
     const redirect = NextResponse.redirect(url);

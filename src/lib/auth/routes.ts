@@ -6,15 +6,21 @@ export const SESSION_COOKIE_OPTIONS = {
   secure: process.env.NODE_ENV === "production",
 };
 
-const PROTECTED = ["/reportar", "/mis-reclamos", "/reclamo", "/cerca", "/notificaciones", "/panel"];
+/** Rutas del vecino: se entra con una sesión anónima, sin registro. */
+const CITIZEN = ["/reportar", "/mis-reclamos", "/reclamo", "/cerca", "/notificaciones"];
+/** Rutas que exigen una cuenta real (personal municipal). */
+const STAFF = ["/panel"];
 const DEFAULT_HOME = "/reportar";
 
-export type RouteDecision = { action: "next" } | { action: "redirect"; to: string };
+export type RouteDecision = { action: "next" } | { action: "anonymous" } | { action: "redirect"; to: string };
 
-export function routeDecision(pathname: string, hasSession: boolean): RouteDecision {
-  const isProtected = PROTECTED.some((p) => pathname === p || pathname.startsWith(`${p}/`));
-  if (isProtected && !hasSession) return { action: "redirect", to: `/entrar?next=${encodeURIComponent(pathname)}` };
-  if (pathname === "/entrar" && hasSession) return { action: "redirect", to: DEFAULT_HOME };
+const matches = (list: string[], pathname: string) => list.some((p) => pathname === p || pathname.startsWith(`${p}/`));
+
+export function routeDecision(pathname: string, hasSession: boolean, isAnonymous = false): RouteDecision {
+  const toLogin: RouteDecision = { action: "redirect", to: `/entrar?next=${encodeURIComponent(pathname)}` };
+  if (matches(STAFF, pathname)) return hasSession && !isAnonymous ? { action: "next" } : toLogin;
+  if (matches(CITIZEN, pathname)) return hasSession ? { action: "next" } : { action: "anonymous" };
+  if (pathname === "/entrar" && hasSession && !isAnonymous) return { action: "redirect", to: DEFAULT_HOME };
   return { action: "next" };
 }
 
