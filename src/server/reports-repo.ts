@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { ExistingReport, LatLng } from "@/domain/duplicates";
-import { parsePgPolygon, pointInPolygon } from "@/domain/geo";
+import { parsePgPolygon } from "@/domain/geo";
+import { resolveMunicipalityIn } from "@/lib/municipality";
 import type { ReportStatus } from "@/domain/status";
 import type { NewReportRow, ReportsRepo, StoredReport } from "./reports";
 
@@ -18,10 +19,10 @@ export function createSupabaseReportsRepo(db: SupabaseClient): ReportsRepo {
       return data ? toStored(data) : null;
     },
     async municipalityAt(point: LatLng) {
-      const { data, error } = await db.from("municipalities").select("id, boundary").order("name");
+      const { data, error } = await db.from("municipalities").select("id, name, boundary").order("name");
       if (error) throw error;
-      const hit = (data ?? []).find((m) => pointInPolygon(point, parsePgPolygon(String(m.boundary))));
-      return hit?.id ?? null;
+      const list = (data ?? []).map((m) => ({ id: m.id as string, name: String(m.name ?? ""), boundary: parsePgPolygon(String(m.boundary)) }));
+      return resolveMunicipalityIn(point, list)?.id ?? null;
     },
     async categoryByKey(key) {
       const { data, error } = await db.from("categories").select("id").eq("key", key).maybeSingle();

@@ -1,3 +1,4 @@
+import { Brand } from "@/components/Brand";
 import { t } from "@/i18n";
 
 export default function Home() {
@@ -9,7 +10,8 @@ export default function Home() {
         {t("reportCta")}
       </a>
       <p className="text-sm opacity-80">{t("emergencyNote")}</p>
-      <p className="text-sm">{t("brandLine")}</p>
+      <Brand />
+      <a href="/privacidad" className="text-sm underline">{t("privacyTitle")}</a>
     </main>
   );
 }
