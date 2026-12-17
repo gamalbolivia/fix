@@ -33,8 +33,7 @@ export function SiteFooter() {
           </p>
         </div>
         <p className="max-w-md text-sm leading-relaxed text-white/60 md:justify-self-end">
-          <span className="text-white">GAIA</span> es una submarca de <span className="text-white">KAIA</span>.{" "}
-          <span className="text-white">KAIA-BOLIVIA S.R.L.</span> es una Sociedad de Responsabilidad Limitada registrada en Bolivia (710907028).
+          <span className="text-white">FixMyCity</span> es una submarca de <span className="text-white">GAIA</span>. <span className="text-white">GAIA</span> (Government Artificial Intelligence Agent) es parte del ecosistema agéntico desarrollado por <span className="text-white">KAIA-BOLIVIA S.R.L.</span>, empresa registrada en Bolivia (710907028).
         </p>
       </div>
     </footer>
