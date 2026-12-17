@@ -1,0 +1,11 @@
+{
+  "name": "FIX",
+  "short_name": "FIX",
+  "description": "Reporta problemas urbanos a tu municipio. Una submarca de GAIA.",
+  "lang": "es",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FFFFFF",
+  "theme_color": "#0B5FFF",
+  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}

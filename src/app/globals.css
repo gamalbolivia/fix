@@ -1,0 +1,5 @@
+@import "tailwindcss";
+
+:root { --fix-bg:#FFFFFF; --fix-text:#0F172A; --fix-primary:#0B5FFF; --fix-on-primary:#FFFFFF; }
+@media (prefers-color-scheme: dark) { :root { --fix-bg:#0B1220; --fix-text:#F1F5F9; --fix-primary:#5B9BFF; --fix-on-primary:#0B1220; } }
+body { background: var(--fix-bg); color: var(--fix-text); }
