@@ -72,6 +72,38 @@ describe("ReportForm", () => {
     expect(screen.getByRole("button", { name: /enviar reporte/i })).toBeEnabled();
   });
 
+  test("after sending it asks for an optional email or mobile to follow up, and saves it", async () => {
+    const saveContact = vi.fn(async () => {});
+    deps.saveContact = saveContact;
+    render(<ReportForm categories={categories} deps={deps} />);
+    await fill({ category: "bache" });
+    fireEvent.click(screen.getByRole("button", { name: /enviar reporte/i }));
+    fireEvent.change(await screen.findByLabelText(/celular/i), { target: { value: "71234567" } });
+    fireEvent.click(screen.getByRole("button", { name: /guardar contacto/i }));
+    await waitFor(() => expect(saveContact).toHaveBeenCalledWith("r1", { phone: "+59171234567" }));
+    expect(await screen.findByText(/guardamos tu contacto/i)).toBeInTheDocument();
+  });
+
+  test("an invalid contact is rejected without calling the server", async () => {
+    const saveContact = vi.fn(async () => {});
+    deps.saveContact = saveContact;
+    render(<ReportForm categories={categories} deps={deps} />);
+    await fill({ category: "bache" });
+    fireEvent.click(screen.getByRole("button", { name: /enviar reporte/i }));
+    fireEvent.change(await screen.findByLabelText(/correo/i), { target: { value: "mal" } });
+    fireEvent.click(screen.getByRole("button", { name: /guardar contacto/i }));
+    expect(await screen.findByRole("alert")).toBeInTheDocument();
+    expect(saveContact).not.toHaveBeenCalled();
+  });
+
+  test("the confirmation does not promise notifications it cannot send", async () => {
+    render(<ReportForm categories={categories} deps={deps} />);
+    await fill({ category: "bache" });
+    fireEvent.click(screen.getByRole("button", { name: /enviar reporte/i }));
+    await screen.findByText("FIX-A1B2C3");
+    expect(screen.queryByText(/te avisaremos cuando cambie/i)).toBeNull();
+  });
+
   test("a successful send shows the FIX- code and the progress", async () => {
     render(<ReportForm categories={categories} deps={deps} />);
     await fill({ category: "bache" });

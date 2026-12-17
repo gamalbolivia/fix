@@ -17,6 +17,7 @@ export async function proxy(request: NextRequest) {
   });
   const { data } = await supabase.auth.getUser();
   const decision = routeDecision(request.nextUrl.pathname, Boolean(data.user), Boolean(data.user?.is_anonymous));
+  if (decision.action === "anonymous" && /bot|crawl|spider|slurp|preview|facebookexternalhit|whatsapp/i.test(request.headers.get("user-agent") ?? "")) return response;
   if (decision.action === "anonymous") {
     // Reportar no exige registro: abrimos una sesión anónima (cookie persistente).
     const { error } = await supabase.auth.signInAnonymously();

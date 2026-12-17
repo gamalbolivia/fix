@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { ContactError, parseContact, type Contact } from "@/domain/contact";
 import type { LatLng } from "@/domain/duplicates";
 import type { ReportStatus } from "@/domain/status";
 import type { CategoryOption, Suggestion } from "@/gaia/classifier";
@@ -20,6 +21,8 @@ export type ReportFormDeps = {
   send(draft: ReportDraft): Promise<SentReport & Record<string, unknown>>;
   enqueue(draft: ReportDraft): Promise<void>;
   support(reportId: string): Promise<void>;
+  /** Contacto opcional para seguimiento (se guarda privado, ligado al reclamo). */
+  saveContact?(reportId: string, contact: Contact): Promise<void>;
 };
 
 type Phase =
@@ -30,6 +33,33 @@ type Phase =
   | { name: "queued" };
 
 const newKey = () => (typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : `k-${Date.now()}-${Math.random().toString(36).slice(2)}`);
+
+function ContactForm({ reportId, save }: { reportId: string; save: (id: string, c: Contact) => Promise<void> }) {
+  const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
+  const [state, setState] = useState<"idle" | "saving" | "saved" | "invalid" | "failed">("idle");
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    let contact: Contact;
+    try { contact = parseContact({ email, phone }); } catch (err) { if (err instanceof ContactError) return setState("invalid"); throw err; }
+    setState("saving");
+    try { await save(reportId, contact); setState("saved"); } catch { setState("failed"); }
+  }
+  if (state === "saved") return <p role="status">{t("contactSaved")}</p>;
+  return (
+    <form onSubmit={submit} className="fix-card space-y-3" noValidate>
+      <h2 className="text-lg font-bold">{t("contactTitle")}</h2>
+      <p className="text-sm">{t("contactHint")}</p>
+      <label htmlFor="contact-phone" className="block text-sm font-semibold">{t("contactPhone")}</label>
+      <input id="contact-phone" type="tel" inputMode="tel" autoComplete="tel" value={phone} onChange={(e) => setPhone(e.target.value)} className="min-h-12 w-full rounded-xl border-2 px-4 text-lg" />
+      <label htmlFor="contact-email" className="block text-sm font-semibold">{t("contactEmail")}</label>
+      <input id="contact-email" type="email" inputMode="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} className="min-h-12 w-full rounded-xl border-2 px-4 text-lg" />
+      {state === "invalid" && <p role="alert">{t("contactInvalid")}</p>}
+      {state === "failed" && <p role="alert">{t("contactFailed")}</p>}
+      <button type="submit" disabled={state === "saving"} className="fix-btn w-full">{t("contactSave")}</button>
+    </form>
+  );
+}
 
 export function ReportForm({ categories, deps, initialLocation = null }: { categories: CategoryOption[]; deps: ReportFormDeps; initialLocation?: LatLng | null }) {
   const [photos, setPhotos] = useState<Blob[]>([]);
@@ -111,6 +141,8 @@ export function ReportForm({ categories, deps, initialLocation = null }: { categ
         <p className="text-sm">{t("trackingCodeLabel")}</p>
         <p className="text-2xl font-bold">{phase.report.trackingCode}</p>
         <Timeline events={[{ status: phase.report.status, at: new Date().toISOString() }]} />
+        {deps.saveContact && <ContactForm reportId={phase.report.id} save={deps.saveContact} />}
+        <a href="/mis-reclamos" className="fix-btn-secondary">{t("myReportsLink")}</a>
       </section>
     );
   }

@@ -7,14 +7,14 @@ export const SESSION_COOKIE_OPTIONS = {
 };
 
 /** Rutas del vecino: se entra con una sesión anónima, sin registro. */
-const CITIZEN = ["/reportar", "/mis-reclamos", "/reclamo", "/cerca", "/notificaciones"];
+const CITIZEN = ["/", "/reportar", "/mis-reclamos", "/reclamo", "/cerca", "/notificaciones"];
 /** Rutas que exigen una cuenta real (personal municipal). */
 const STAFF = ["/panel"];
 const DEFAULT_HOME = "/reportar";
 
 export type RouteDecision = { action: "next" } | { action: "anonymous" } | { action: "redirect"; to: string };
 
-const matches = (list: string[], pathname: string) => list.some((p) => pathname === p || pathname.startsWith(`${p}/`));
+const matches = (list: string[], pathname: string) => list.some((p) => pathname === p || (p !== "/" && pathname.startsWith(`${p}/`)));
 
 export function routeDecision(pathname: string, hasSession: boolean, isAnonymous = false): RouteDecision {
   const toLogin: RouteDecision = { action: "redirect", to: `/entrar?next=${encodeURIComponent(pathname)}` };

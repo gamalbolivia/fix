@@ -12,7 +12,7 @@ describe("session cookie", () => {
 
 describe("routeDecision", () => {
   test("citizen routes open an anonymous session when signed out: reporting needs no registration", () => {
-    for (const p of ["/reportar", "/mis-reclamos", "/reclamo/abc", "/cerca", "/notificaciones"]) {
+    for (const p of ["/", "/reportar", "/mis-reclamos", "/reclamo/abc", "/cerca", "/notificaciones"]) {
       expect(routeDecision(p, false)).toEqual({ action: "anonymous" });
     }
   });
@@ -26,7 +26,7 @@ describe("routeDecision", () => {
     expect(routeDecision("/reportar", true, true)).toEqual({ action: "next" });
   });
   test("public routes never redirect", () => {
-    for (const p of ["/", "/entrar", "/privacidad", "/manifest.webmanifest", "/icon.svg", "/sw.js", "/auth/callback"]) {
+    for (const p of ["/entrar", "/privacidad", "/manifest.webmanifest", "/icon.svg", "/sw.js", "/auth/callback"]) {
       expect(routeDecision(p, false)).toEqual({ action: "next" });
     }
   });

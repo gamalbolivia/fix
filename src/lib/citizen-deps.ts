@@ -39,5 +39,9 @@ export function createCitizenDeps(): ReportFormDeps {
     send: async (draft) => (await sendDraft(draft)) as never,
     enqueue: enqueueReport,
     support: (id) => supportReport(id, getClient()),
+    async saveContact(reportId, contact) {
+      const { error } = await getClient().from("report_contacts").upsert({ report_id: reportId, email: contact.email ?? null, phone: contact.phone ?? null });
+      if (error) throw error;
+    },
   };
 }

@@ -2,7 +2,7 @@
 import { render } from "@testing-library/react";
 import { axe } from "vitest-axe";
 import { describe, expect, test, vi } from "vitest";
-import Home from "@/app/page";
+import AyudaPage from "@/app/ayuda/page";
 import PrivacidadPage from "@/app/privacidad/page";
 import { EntrarForm } from "@/app/(auth)/entrar/EntrarForm";
 import { NearbyList } from "@/components/NearbyList";
@@ -29,7 +29,7 @@ const deps = {
 };
 
 describe("accessibility (axe, serious and critical)", () => {
-  test("home", async () => { expect(await serious(render(<Home />).container)).toEqual([]); });
+  test("help and FAQ", async () => { expect(await serious(render(<AyudaPage />).container)).toEqual([]); });
   test("privacy", async () => { expect(await serious(render(<PrivacidadPage />).container)).toEqual([]); });
   test("sign-in form", async () => {
     expect(await serious(render(<EntrarForm onEmail={async () => {}} onGoogle={async () => {}} />).container)).toEqual([]);
