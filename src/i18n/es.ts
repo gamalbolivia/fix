@@ -13,4 +13,11 @@ export const es = {
   locationManual: "Marcador colocado a mano.",
   useMyLocation: "Usar mi ubicación",
   searchPlaceholder: "Buscar dirección o lugar",
+  signInTitle: "Entra a FIX",
+  emailLabel: "Correo electrónico",
+  sendLink: "Enviar enlace",
+  linkSent: "Revisa tu correo: te enviamos un enlace para entrar.",
+  invalidEmail: "Escribe un correo válido, por ejemplo ana@correo.com.",
+  signInFailed: "No pudimos enviar el enlace. Intenta de nuevo en un momento.",
+  signInGoogle: "Continuar con Google",
 } as const;
