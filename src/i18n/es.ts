@@ -20,4 +20,12 @@ export const es = {
   invalidEmail: "Escribe un correo válido, por ejemplo ana@correo.com.",
   signInFailed: "No pudimos enviar el enlace. Intenta de nuevo en un momento.",
   signInGoogle: "Continuar con Google",
+  photoAdd: "Agregar foto",
+  photoLimit: "Puedes subir hasta {max} fotos.",
+  photoUnsupported: "No pudimos leer esa foto. Usa una imagen en formato JPG o PNG.",
+  photoTooLarge: "La foto pesa demasiado (máximo 25 MB).",
+  photoRemove: "Quitar",
+  audioRecord: "Grabar nota de voz",
+  audioStop: "Detener grabación",
+  audioHint: "Nota de voz de hasta 30 segundos.",
 } as const;
