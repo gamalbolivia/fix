@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
-import { PanelView, type PanelReport } from "@/components/PanelView";
+import { Dashboard, type PanelUser } from "@/components/Dashboard";
+import type { PanelReport } from "@/components/PanelView";
 import { t } from "@/i18n";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { currentStaff } from "@/server/panel-repo";
@@ -13,6 +14,16 @@ export default async function PanelPage() {
     .eq("municipality_id", staff.municipalityId).order("created_at", { ascending: false }).limit(1000);
   if (error) return <main className="p-4"><p role="alert">{t("loadFailed")}</p></main>;
 
+  const { data: contactRows } = await db.from("report_contacts").select("report_id, email, phone");
+  const contacts = new Map((contactRows ?? []).map((c) => [c.report_id as string, [c.phone, c.email].filter(Boolean).join(" · ")]));
+  const { data: userRows } = await db.rpc("staff_users");
+  const users: PanelUser[] = (userRows ?? []).map((u: Record<string, unknown>) => ({
+    userId: u.user_id as string, isAnonymous: Boolean(u.is_anonymous), email: (u.email as string | null) ?? null,
+    phone: (u.phone as string | null) ?? null, contactEmail: (u.contact_email as string | null) ?? null,
+    reportsCount: Number(u.reports_count), openCount: Number(u.open_count),
+    lastReportAt: u.last_report_at as string, joinedAt: (u.joined_at as string | null) ?? null,
+  }));
+
   const reports: PanelReport[] = (data ?? []).map((r) => {
     const loc = String(r.location).match(/\(?\(?\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)/);
     const events = (r.report_events as unknown as { to_status: string; created_at: string }[]) ?? [];
@@ -22,14 +33,14 @@ export default async function PanelPage() {
       id: r.id as string, trackingCode: r.tracking_code as string, categoryKey: cat?.key ?? "", categoryLabel: cat?.label_es ?? "",
       areaId: (r.area_id as string | null) ?? null, areaLabel: (r.areas as unknown as { name: string } | null)?.name ?? "—",
       status: r.status as PanelReport["status"], lng: Number(loc?.[1] ?? 0), lat: Number(loc?.[2] ?? 0),
-      createdAt: r.created_at as string, respondedAt: first?.created_at ?? null,
+      createdAt: r.created_at as string, respondedAt: first?.created_at ?? null, contact: contacts.get(r.id as string),
     };
   });
   return (
-    <main className="mx-auto max-w-5xl space-y-4 p-4">
+    <main className="mx-auto max-w-6xl space-y-4 p-4">
       <h1 className="text-2xl font-bold">{t("panelTitle")}</h1>
       <a className="inline-flex min-h-12 items-center rounded-lg border px-4" href="/api/panel/export">{t("panelExport")}</a>
-      <PanelView reports={reports} />
+      <Dashboard reports={reports} users={users} now={Date.now()} />
     </main>
   );
 }

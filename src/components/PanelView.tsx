@@ -8,7 +8,7 @@ import { Heatmap } from "./Heatmap";
 
 export type PanelReport = {
   id: string; trackingCode: string; categoryKey: string; categoryLabel: string; areaId: string | null; areaLabel: string;
-  status: ReportStatus; lat: number; lng: number; createdAt: string; respondedAt: string | null;
+  status: ReportStatus; lat: number; lng: number; createdAt: string; respondedAt: string | null; contact?: string;
 };
 
 const STATUSES: ReportStatus[] = ["recibido", "asignado", "en_proceso", "resuelto", "rechazado"];
@@ -17,12 +17,15 @@ export function PanelView({ reports }: { reports: PanelReport[] }) {
   const [status, setStatus] = useState("");
   const [category, setCategory] = useState("");
   const [area, setArea] = useState("");
+  const [search, setSearch] = useState("");
 
   const categories = useMemo(() => [...new Map(reports.map((r) => [r.categoryKey, r.categoryLabel])).entries()], [reports]);
   const areas = useMemo(() => [...new Map(reports.filter((r) => r.areaId).map((r) => [r.areaId!, r.areaLabel])).entries()], [reports]);
   const shown = useMemo(
-    () => reports.filter((r) => (!status || r.status === status) && (!category || r.categoryKey === category) && (!area || r.areaId === area)),
-    [reports, status, category, area],
+    () => reports.filter((r) => (!status || r.status === status) && (!category || r.categoryKey === category) && (!area || r.areaId === area) &&
+      (!search.trim() || `${r.trackingCode} ${r.categoryLabel} ${r.contact ?? ""}`.toLowerCase().includes(search.trim().toLowerCase())),
+    ),
+    [reports, status, category, area, search],
   );
   const mean = meanResponseHours(shown);
   const points = useMemo(() => shown.map((r) => ({ lat: r.lat, lng: r.lng })), [shown]);
@@ -47,17 +50,19 @@ export function PanelView({ reports }: { reports: PanelReport[] }) {
             {areas.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
           </select></div>
       </div>
+      <div><label htmlFor="f-search">Buscar</label>
+        <input id="f-search" type="search" className={select} placeholder="Código, categoría o contacto" value={search} onChange={(e) => setSearch(e.target.value)} /></div>
       <p><span>{t("meanResponse")}: </span><strong>{mean === null ? "—" : `${Math.round(mean * 10) / 10} h`}</strong></p>
       <Heatmap points={points} />
       {!shown.length ? <p>{t("panelEmpty")}</p> : (
         <div className="overflow-x-auto">
           <table className="w-full text-left">
-            <thead><tr><th>{t("colCode")}</th><th>{t("colCategory")}</th><th>{t("colStatus")}</th><th>{t("colArea")}</th></tr></thead>
+            <thead><tr><th>{t("colCode")}</th><th>{t("colCategory")}</th><th>{t("colStatus")}</th><th>{t("colArea")}</th><th>{t("colCreated")}</th><th>Contacto</th></tr></thead>
             <tbody>
               {shown.map((r) => (
                 <tr key={r.id}>
                   <td><Link className="underline" href={`/panel/reclamo/${r.id}`}>{r.trackingCode}</Link></td>
-                  <td>{r.categoryLabel}</td><td>{t(`status_${r.status}` as const)}</td><td>{r.areaLabel}</td>
+                  <td>{r.categoryLabel}</td><td>{t(`status_${r.status}` as const)}</td><td>{r.areaLabel}</td><td>{new Date(r.createdAt).toLocaleDateString("es-BO")}</td><td>{r.contact ?? "—"}</td>
                 </tr>
               ))}
             </tbody>
