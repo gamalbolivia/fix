@@ -1,0 +1,11 @@
+{
+  "name": "FixMyCity",
+  "short_name": "FixMyCity",
+  "description": "Reporta problemas urbanos a tu municipio. Una submarca de GAIA.",
+  "lang": "es",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FFFFFF",
+  "theme_color": "#FFC400",
+  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}
