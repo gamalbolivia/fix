@@ -60,4 +60,10 @@ export const es = {
   retry: "Reintentar",
   reportNotFound: "No encontramos ese reclamo.",
   suggestLoading: "GAIA está mirando tu foto…",
+  notificationsTitle: "Avisos",
+  notificationsEmpty: "Todavía no tienes avisos.",
+  markRead: "Marcar como leído",
+  pushEnable: "Activar avisos en este teléfono",
+  pushEnabled: "Avisos activados.",
+  pushUnavailable: "No se pudieron activar los avisos. Igual los verás aquí.",
 } as const;

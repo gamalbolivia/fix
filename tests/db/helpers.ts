@@ -44,10 +44,10 @@ export async function freshDb(): Promise<PGlite> {
   return db;
 }
 
-export async function asUser(db: PGlite, userId: string, fn: () => Promise<void>): Promise<void> {
+export async function asUser<T = void>(db: PGlite, userId: string, fn: () => Promise<T>): Promise<T> {
   await db.exec(`set role authenticated; select set_config('request.jwt.claim.sub', '${userId}', false);`);
   try {
-    await fn();
+    return await fn();
   } finally {
     await db.exec(`reset role; select set_config('request.jwt.claim.sub', '', false);`);
   }
