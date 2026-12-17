@@ -20,9 +20,9 @@ export function EntrarForm({ onEmail, onGoogle }: Props) {
   return (
     <form onSubmit={submit} className="flex flex-col gap-4" noValidate>
       <label htmlFor="email" className="text-base font-semibold">{t("emailLabel")}</label>
-      <input id="email" type="email" inputMode="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} className="min-h-12 rounded-xl border px-4 text-lg" />
-      <button type="submit" disabled={state === "sending"} className="min-h-12 rounded-xl px-6 text-lg font-semibold" style={{ background: "var(--fix-primary)", color: "var(--fix-on-primary)" }}>{t("sendLink")}</button>
-      <button type="button" onClick={() => void onGoogle()} className="min-h-12 rounded-xl border px-6 text-lg font-semibold">{t("signInGoogle")}</button>
+      <input id="email" type="email" inputMode="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} className="min-h-12 rounded-xl border-2 px-4 text-lg" />
+      <button type="submit" disabled={state === "sending"} className="fix-btn">{t("sendLink")}</button>
+      <button type="button" onClick={() => void onGoogle()} className="fix-btn-secondary">{t("signInGoogle")}</button>
       {state === "invalid" && <p role="alert">{t("invalidEmail")}</p>}
       {state === "failed" && <p role="alert">{t("signInFailed")}</p>}
       {state === "sent" && <p role="status">{t("linkSent")}</p>}

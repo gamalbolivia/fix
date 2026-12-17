@@ -11,7 +11,7 @@ export type MapViewProps = { value: LatLng | null; onPlace: (p: LatLng) => void 
 const PILOT_CENTER: [number, number] = [-17.395, -66.265];
 const pin = L.divIcon({
   className: "",
-  html: '<div style="width:28px;height:28px;border-radius:50% 50% 50% 0;background:#0B5FFF;border:3px solid #fff;transform:rotate(-45deg);box-shadow:0 2px 6px rgba(0,0,0,.4)"></div>',
+  html: '<div style="width:28px;height:28px;border-radius:50% 50% 50% 0;background:#FFC400;border:3px solid #111;transform:rotate(-45deg);box-shadow:0 2px 6px rgba(0,0,0,.4)"></div>',
   iconSize: [28, 28],
   iconAnchor: [14, 28],
 });

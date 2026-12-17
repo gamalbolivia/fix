@@ -4,12 +4,13 @@ import { t } from "@/i18n";
 export default function Home() {
   return (
     <main className="mx-auto flex max-w-xl flex-col gap-6 p-6">
-      <h1 className="text-4xl font-bold">{t("appName")}</h1>
-      <p className="text-lg">{t("tagline")}</p>
-      <a href="/reportar" className="flex min-h-12 items-center justify-center rounded-xl px-6 text-lg font-semibold" style={{ background: "var(--fix-primary)", color: "var(--fix-on-primary)" }}>
-        {t("reportCta")}
-      </a>
-      <p className="text-sm opacity-80">{t("emergencyNote")}</p>
+      <div className="fix-sign">
+        <h1 className="text-5xl font-black tracking-tight">{t("appName")}</h1>
+        <p className="mt-1 text-lg font-semibold">{t("tagline")}</p>
+      </div>
+      <a href="/reportar" className="fix-btn">{t("reportCta")}</a>
+      <a href="/cerca" className="fix-btn-secondary">{t("nearby")}</a>
+      <p className="fix-card text-sm">{t("emergencyNote")}</p>
       <Brand />
       <a href="/privacidad" className="text-sm underline">{t("privacyTitle")}</a>
     </main>

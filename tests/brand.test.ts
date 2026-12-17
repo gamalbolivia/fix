@@ -43,6 +43,29 @@ describe("FIX brand", () => {
     }
   });
 
+  test("the safety-yellow button keeps strong contrast (7:1) in light and dark", () => {
+    for (const mode of ["light", "dark"] as const) {
+      expect(contrast(colors[mode].onPrimary, colors[mode].primary)).toBeGreaterThanOrEqual(7);
+    }
+  });
+
+  test("brand reads as roadworks: safety yellow primary and cone orange accent", () => {
+    expect(colors.light.primary).toBe("#FFC400");
+    expect(colors.dark.primary).toBe("#FFC400");
+    expect(colors.light.accent).toBe("#F26B0F");
+  });
+
+  test("the browser theme color, the manifest and the icon use the brand yellow", () => {
+    expect(readFileSync("src/app/layout.tsx", "utf8")).toContain(colors.light.primary);
+    expect(JSON.parse(readFileSync("public/manifest.webmanifest", "utf8")).theme_color).toBe(colors.light.primary);
+    expect(readFileSync("public/icon.svg", "utf8")).toContain(colors.light.primary);
+  });
+
+  test("no hard-coded old blue remains outside the status palette", () => {
+    const offenders = walk("src").filter((f) => !f.endsWith("nearby-view.ts") && /#0B5FFF|#5B9BFF/i.test(readFileSync(f, "utf8")));
+    expect(offenders).toEqual([]);
+  });
+
   test("touch targets are at least 48px", () => {
     expect(touchTarget).toBeGreaterThanOrEqual(48);
   });

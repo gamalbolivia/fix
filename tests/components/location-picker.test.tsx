@@ -8,6 +8,15 @@ import { LocationPicker } from "../../src/components/LocationPicker";
 afterEach(cleanup);
 const denied = () => Promise.reject({ code: 1 });
 
+describe("LocationPicker with a point chosen on the map", () => {
+  test("an initial point skips the automatic GPS lookup", async () => {
+    const geolocate = vi.fn(async () => ({ lat: 1, lng: 1, accuracy: 5 }));
+    render(<LocationPicker value={{ lat: -17.39, lng: -66.15 }} onChange={() => {}} geolocate={geolocate} MapView={() => null} skipAutoLocate />);
+    await new Promise((r) => setTimeout(r, 20));
+    expect(geolocate).not.toHaveBeenCalled();
+  });
+});
+
 describe("useLocationPicker", () => {
   test("granted GPS sets the value and accuracy", async () => {
     const { result } = renderHook(() => useLocationPicker({ geolocate: async () => ({ lat: -17.39, lng: -66.27, accuracy: 12 }) }));

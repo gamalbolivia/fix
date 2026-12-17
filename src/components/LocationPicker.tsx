@@ -15,15 +15,18 @@ type Props = {
   geolocate?: () => Promise<Fix>;
   geocodeFn?: (q: string) => Promise<GeoResult[]>;
   MapView?: ComponentType<MapViewProps>;
+  /** El vecino ya eligió el punto tocando el mapa: no se pide el GPS al abrir. */
+  skipAutoLocate?: boolean;
 };
 
-export function LocationPicker({ value, onChange, geolocate = browserGeolocate, geocodeFn = defaultGeocode, MapView = DefaultMapView }: Props) {
+export function LocationPicker({ value, onChange, geolocate = browserGeolocate, geocodeFn = defaultGeocode, MapView = DefaultMapView, skipAutoLocate = false }: Props) {
   const picker = useLocationPicker({ geolocate });
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<GeoResult[]>([]);
   const { locate, placeManually } = picker;
 
   useEffect(() => {
+    if (skipAutoLocate) return;
     void locate().then((p) => { if (p) onChange(p); });
     // Solo al abrir el selector.
     // eslint-disable-next-line react-hooks/exhaustive-deps

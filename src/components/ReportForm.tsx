@@ -31,10 +31,10 @@ type Phase =
 
 const newKey = () => (typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : `k-${Date.now()}-${Math.random().toString(36).slice(2)}`);
 
-export function ReportForm({ categories, deps }: { categories: CategoryOption[]; deps: ReportFormDeps }) {
+export function ReportForm({ categories, deps, initialLocation = null }: { categories: CategoryOption[]; deps: ReportFormDeps; initialLocation?: LatLng | null }) {
   const [photos, setPhotos] = useState<Blob[]>([]);
   const [audio, setAudio] = useState<Blob | null>(null);
-  const [location, setLocation] = useState<LatLng | null>(null);
+  const [location, setLocation] = useState<LatLng | null>(initialLocation);
   const [categoryKey, setCategoryKey] = useState("");
   const [description, setDescription] = useState("");
   const [suggested, setSuggested] = useState(false);
@@ -146,9 +146,9 @@ export function ReportForm({ categories, deps }: { categories: CategoryOption[];
           onChange={(e) => { touchedDescription.current = true; setDescription(e.target.value); }} />
       </div>
       <AudioNote onChange={setAudio} />
-      <LocationPicker value={location} onChange={setLocation} />
+      <LocationPicker value={location} onChange={setLocation} skipAutoLocate={initialLocation !== null} />
       {phase.name === "editing" && phase.error && <p role="alert">{phase.error}</p>}
-      <button type="submit" disabled={!ready || sending} className="min-h-12 w-full rounded-lg bg-[#0B5FFF] px-4 font-semibold text-white disabled:opacity-50">
+      <button type="submit" disabled={!ready || sending} className="fix-btn w-full">
         {sending ? t("sending") : t("sendReport")}
       </button>
     </form>

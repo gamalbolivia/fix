@@ -24,6 +24,21 @@ describe("NearbyList", () => {
     await waitFor(() => expect(support).toHaveBeenCalledWith("b"));
   });
 
+  test("shows when each report was last updated and flags the ones with no news for a month", () => {
+    const old = new Date(Date.now() - 45 * 86_400_000).toISOString();
+    const fresh = new Date(Date.now() - 2 * 86_400_000).toISOString();
+    render(<NearbyList support={vi.fn()} reports={[
+      { ...reports[0], updatedAt: old }, { ...reports[1], updatedAt: fresh },
+      { ...reports[0], id: "c", status: "resuelto" as const, updatedAt: old },
+    ]} />);
+    const items = screen.getAllByRole("listitem");
+    expect(items[0]).toHaveTextContent(/hace 45 días/i);
+    expect(items[0]).toHaveTextContent(/sin novedades/i);
+    expect(items[1]).toHaveTextContent(/hace 2 días/i);
+    expect(items[1]).not.toHaveTextContent(/sin novedades/i);
+    expect(items[2]).not.toHaveTextContent(/sin novedades/i);
+  });
+
   test("an empty area says so instead of showing a blank screen", () => {
     render(<NearbyList reports={[]} support={vi.fn()} />);
     expect(screen.getByText(/no hay reclamos cerca/i)).toBeInTheDocument();

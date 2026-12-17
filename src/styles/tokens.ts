@@ -1,6 +1,7 @@
 export const colors = {
-  light: { background: "#FFFFFF", text: "#0F172A", primary: "#0B5FFF", onPrimary: "#FFFFFF" },
-  dark: { background: "#0B1220", text: "#F1F5F9", primary: "#5B9BFF", onPrimary: "#0B1220" },
+  // Paleta de obra: amarillo de señal con texto casi negro, naranja de cono como acento, asfalto de fondo oscuro.
+  light: { background: "#FFFFFF", text: "#111111", primary: "#FFC400", onPrimary: "#111111", accent: "#F26B0F" },
+  dark: { background: "#141414", text: "#F5F5F0", primary: "#FFC400", onPrimary: "#111111", accent: "#FF8A3D" },
 } as const;
 
 /** Tamaño mínimo (px) de cualquier botón o campo tocable. */

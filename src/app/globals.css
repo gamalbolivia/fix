@@ -1,5 +1,22 @@
 @import "tailwindcss";
 
-:root { --fix-bg:#FFFFFF; --fix-text:#0F172A; --fix-primary:#0B5FFF; --fix-on-primary:#FFFFFF; }
-@media (prefers-color-scheme: dark) { :root { --fix-bg:#0B1220; --fix-text:#F1F5F9; --fix-primary:#5B9BFF; --fix-on-primary:#0B1220; } }
+:root { --fix-bg:#FFFFFF; --fix-text:#111111; --fix-primary:#FFC400; --fix-on-primary:#111111; --fix-accent:#F26B0F; --fix-line:#111111; --fix-surface:#F6F6F2; }
+@media (prefers-color-scheme: dark) { :root { --fix-bg:#141414; --fix-text:#F5F5F0; --fix-accent:#FF8A3D; --fix-line:#F5F5F0; --fix-surface:#1E1E1E; } }
 body { background: var(--fix-bg); color: var(--fix-text); }
+
+/* Franja de obra: arriba de todas las pantallas. */
+.fix-hazard { height: 10px; background: repeating-linear-gradient(-45deg, #FFC400 0 14px, #111111 14px 28px); }
+
+/* Botón principal: amarillo de señal, texto oscuro, borde negro. El amarillo nunca se usa como color de texto. */
+.fix-btn { display:flex; align-items:center; justify-content:center; min-height:3rem; padding:0 1.5rem; border-radius:.75rem; border:2px solid #111111;
+  background: var(--fix-primary); color: var(--fix-on-primary); font-weight:700; font-size:1.125rem; box-shadow: 0 3px 0 #111111; }
+.fix-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #111111; }
+.fix-btn:disabled { opacity:.5; box-shadow:none; }
+.fix-btn-secondary { display:flex; align-items:center; justify-content:center; min-height:3rem; padding:0 1.5rem; border-radius:.75rem; border:2px solid var(--fix-line);
+  background: transparent; color: var(--fix-text); font-weight:600; font-size:1.125rem; }
+.fix-card { border:2px solid var(--fix-line); border-radius:.75rem; background: var(--fix-surface); padding:.75rem; }
+.fix-sign { background: var(--fix-primary); color: var(--fix-on-primary); border:4px solid #111111; border-radius:1rem; padding:1.25rem 1.5rem; box-shadow: 0 5px 0 #111111; }
+
+:focus-visible { outline: 3px solid var(--fix-accent); outline-offset: 3px; }
+input, select, textarea { background: var(--fix-bg); color: var(--fix-text); border-width:2px; border-color: var(--fix-line); }
+a { text-underline-offset: 3px; }

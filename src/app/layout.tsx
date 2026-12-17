@@ -8,12 +8,13 @@ export const metadata: Metadata = {
   description: t("tagline"),
   manifest: "/manifest.webmanifest",
 };
-export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#0B5FFF" };
+export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#FFC400" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="es">
       <body className="min-h-dvh antialiased">
+        <div className="fix-hazard" aria-hidden="true" />
         {children}
         <RegisterServiceWorker />
       </body>
