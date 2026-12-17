@@ -1,4 +1,4 @@
-// Service worker de FIX: caché del cascarón de la app y aviso para vaciar la cola de reportes.
+// Service worker de FixMyCity: caché del cascarón de la app y aviso para vaciar la cola de reportes.
 const CACHE = "fix-shell-v1";
 const SHELL = ["/", "/manifest.webmanifest", "/icon.svg"];
 // Solo páginas públicas se guardan: lo privado (reclamos, panel, avisos) nunca queda en el teléfono por el caché.

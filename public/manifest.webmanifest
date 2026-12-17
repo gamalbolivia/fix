@@ -1,6 +1,6 @@
 {
-  "name": "FIX",
-  "short_name": "FIX",
+  "name": "FixMyCity",
+  "short_name": "FixMyCity",
   "description": "Reporta problemas urbanos a tu municipio. Una submarca de GAIA.",
   "lang": "es",
   "start_url": "/",

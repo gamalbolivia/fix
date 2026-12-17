@@ -2,6 +2,7 @@
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { t } from "@/i18n";
+import { Logo } from "./Logo";
 
 const LINKS = [
   { href: "/", label: t("menuReport") },
@@ -28,9 +29,9 @@ export function AppMenu() {
 
   const current = (href: string) => (href === "/" ? path === "/" || path === "/reportar" : path.startsWith(href));
   return (
-    <header className="relative z-[1000] border-b-2 border-black bg-white">
+    <header className="relative z-[1000] bg-[#141414] text-white">
       <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-2" ref={box}>
-        <a href="/" className="text-2xl font-black tracking-tight" aria-label={`${t("appName")} — ${t("menuReport")}`}>{t("appName")}</a>
+        <a href="/" aria-label={`${t("appName")} — ${t("menuReport")}`}><Logo /></a>
         <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-controls="app-menu"
           aria-label={open ? t("menuClose") : t("menuOpen")} className="fix-btn-secondary !min-h-12 !min-w-12 !px-3">
           <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">

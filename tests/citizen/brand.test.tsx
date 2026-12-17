@@ -5,9 +5,9 @@ import { describe, expect, test } from "vitest";
 import { Brand } from "@/components/Brand";
 
 describe("Brand", () => {
-  test("shows FIX as a sub-brand of GAIA", () => {
+  test("shows FixMyCity as a sub-brand of GAIA", () => {
     render(<Brand />);
-    expect(screen.getByText("FIX · una submarca de GAIA")).toBeInTheDocument();
+    expect(screen.getByText("FixMyCity · una submarca de GAIA")).toBeInTheDocument();
   });
 });
 

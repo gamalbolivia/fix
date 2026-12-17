@@ -30,9 +30,9 @@ describe("FIX brand", () => {
     expect(offenders).toEqual([]);
   });
 
-  test('manifest name is "FIX" and standalone', () => {
+  test('manifest name is "FixMyCity" and standalone', () => {
     const m = JSON.parse(readFileSync("public/manifest.webmanifest", "utf8"));
-    expect(m.name).toBe("FIX");
+    expect(m.name).toBe("FixMyCity");
     expect(m.display).toBe("standalone");
   });
 
