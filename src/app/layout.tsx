@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { AppMenu } from "@/components/AppMenu";
+import { PoweredByGaia } from "@/components/PoweredByGaia";
 import { RegisterServiceWorker } from "@/components/RegisterServiceWorker";
 import { t } from "@/i18n";
 
@@ -18,6 +19,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <div className="fix-hazard" aria-hidden="true" />
         <AppMenu />
         {children}
+        <PoweredByGaia />
         <RegisterServiceWorker />
       </body>
     </html>

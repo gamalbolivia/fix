@@ -119,7 +119,7 @@ export const es = {
   changeStatus: "Cambiar estado",
   assignArea: "Asignar área",
   invalidTransition: "Ese cambio de estado no es válido para este reclamo.",
-  privacyTitle: "Política de privacidad de FixMyCity",
+  privacyTitle: "Política de privacidad",
   privacyIntro: "FixMyCity es una submarca de GAIA (Government Artificial Intelligence Agent). Esta página explica qué datos usa FixMyCity y para qué.",
   privacyDataTitle: "Qué datos recibimos",
   privacyData: "El celular o correo que dejes de forma opcional para seguimiento; la ubicación que marcas en el mapa o que nos da tu teléfono si lo permites; las fotos, la nota de voz y la descripción que adjuntas a cada reclamo.",
