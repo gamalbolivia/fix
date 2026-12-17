@@ -6,4 +6,11 @@ export const es = {
   myReports: "Mis reclamos",
   nearby: "Cerca de mí",
   emergencyNote: "FIX no atiende emergencias. Si hay riesgo para la vida, llama a los servicios de emergencia.",
+  locationLocating: "Buscando tu ubicación…",
+  locationFound: "Ubicación encontrada",
+  locationDenied: "No pudimos acceder a tu ubicación. Busca una dirección o toca el mapa para colocar el marcador.",
+  locationUnavailable: "Tu ubicación no está disponible ahora. Busca una dirección o toca el mapa.",
+  locationManual: "Marcador colocado a mano.",
+  useMyLocation: "Usar mi ubicación",
+  searchPlaceholder: "Buscar dirección o lugar",
 } as const;
