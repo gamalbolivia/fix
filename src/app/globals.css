@@ -1,7 +1,6 @@
 @import "tailwindcss";
 
-:root { --fix-bg:#FFFFFF; --fix-text:#111111; --fix-primary:#FFC400; --fix-on-primary:#111111; --fix-accent:#F26B0F; --fix-line:#111111; --fix-surface:#F6F6F2; }
-@media (prefers-color-scheme: dark) { :root { --fix-bg:#141414; --fix-text:#F5F5F0; --fix-accent:#FF8A3D; --fix-line:#F5F5F0; --fix-surface:#1E1E1E; } }
+:root { color-scheme: dark; --fix-bg:#0D0D0D; --fix-text:#F5F5F0; --fix-primary:#FFC400; --fix-on-primary:#111111; --fix-accent:#FF8A3D; --fix-line:#F5F5F0; --fix-surface:#1A1A1A; }
 body { background: var(--fix-bg); color: var(--fix-text); }
 
 /* Franja de obra: arriba de todas las pantallas. */

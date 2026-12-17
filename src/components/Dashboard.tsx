@@ -32,7 +32,7 @@ function Bars({ title, rows, color = "#F26B0F" }: { title: string; rows: Count[]
           {rows.slice(0, 8).map((r) => (
             <li key={r.label} className="text-sm">
               <div className="flex justify-between"><span>{r.label}</span><strong>{r.count}</strong></div>
-              <div className="h-2 rounded bg-black/10"><div className="h-2 rounded" style={{ width: `${(r.count / max) * 100}%`, background: color }} /></div>
+              <div className="h-2 rounded bg-white/20"><div className="h-2 rounded" style={{ width: `${(r.count / max) * 100}%`, background: color }} /></div>
             </li>
           ))}
         </ul>
@@ -52,9 +52,9 @@ function DailyChart({ daily }: { daily: { date: string; count: number }[] }) {
           const bh = (d.count / max) * h;
           return <rect key={d.date} x={i * bw + 1} y={h - bh} width={bw - 2} height={Math.max(bh, d.count ? 2 : 0)} fill="#FFC400" stroke="#111" strokeWidth={0.5}><title>{`${d.date}: ${d.count}`}</title></rect>;
         })}
-        <line x1="0" y1={h} x2={w} y2={h} stroke="#111" strokeWidth="0.6" />
-        <text x="0" y={h + 11} fontSize="7">{daily[0]?.date.slice(5)}</text>
-        <text x={w} y={h + 11} fontSize="7" textAnchor="end">{daily[daily.length - 1]?.date.slice(5)}</text>
+        <line x1="0" y1={h} x2={w} y2={h} stroke="currentColor" strokeWidth="0.6" />
+        <text x="0" y={h + 11} fontSize="7" fill="currentColor">{daily[0]?.date.slice(5)}</text>
+        <text x={w} y={h + 11} fontSize="7" textAnchor="end" fill="currentColor">{daily[daily.length - 1]?.date.slice(5)}</text>
       </svg>
     </section>
   );

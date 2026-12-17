@@ -29,7 +29,7 @@ export function AppMenu() {
 
   const current = (href: string) => (href === "/" ? path === "/" || path === "/reportar" : path.startsWith(href));
   return (
-    <header className="relative z-[1000] bg-[#141414] text-white">
+    <header className="relative z-[1000] bg-black text-white">
       <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-2" ref={box}>
         <a href="/" aria-label={`${t("appName")} — ${t("menuReport")}`}><Logo /></a>
         <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-controls="app-menu"
