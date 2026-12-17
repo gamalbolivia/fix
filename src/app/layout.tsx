@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import { AppMenu } from "@/components/AppMenu";
 import { RegisterServiceWorker } from "@/components/RegisterServiceWorker";
 import { t } from "@/i18n";
 
@@ -15,6 +16,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="es">
       <body className="min-h-dvh antialiased">
         <div className="fix-hazard" aria-hidden="true" />
+        <AppMenu />
         {children}
         <RegisterServiceWorker />
       </body>

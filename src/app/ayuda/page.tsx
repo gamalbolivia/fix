@@ -4,7 +4,6 @@ import { t } from "@/i18n";
 export default function AyudaPage() {
   return (
     <main className="mx-auto max-w-xl space-y-6 p-4">
-      <a href="/" className="fix-btn-secondary w-fit">{t("backToReport")}</a>
       <h1 className="text-3xl font-black">{t("helpTitle")}</h1>
       {FAQ.map((s) => (
         <section key={s.title} className="space-y-2">

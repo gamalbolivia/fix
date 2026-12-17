@@ -13,7 +13,6 @@ export default async function MisReclamosPage() {
   if (error) return <main className="p-4"><p role="alert">{t("loadFailed")}</p></main>;
   return (
     <main className="mx-auto max-w-xl space-y-4 p-4">
-      <a href="/" className="fix-btn-secondary w-fit">{t("backToReport")}</a>
       <h1 className="text-2xl font-bold">{t("myReportsTitle")}</h1>
       {!data?.length ? <p>{t("myReportsEmpty")}</p> : (
         <ul className="space-y-3">
