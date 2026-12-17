@@ -1,11 +1,11 @@
 import { PGlite } from "@electric-sql/pglite";
 import { readdirSync, readFileSync } from "node:fs";
 import { expect, test } from "vitest";
+import { SUPABASE_STUB } from "./helpers";
 
 test("seed loads GAM Colcapirhua with every category routed to an area", async () => {
   const db = new PGlite();
-  await db.exec(`create role anon nologin; create role authenticated nologin; create schema auth;
-    create function auth.uid() returns uuid language sql stable as $$ select null::uuid $$;`);
+  await db.exec(SUPABASE_STUB);
   for (const f of readdirSync("supabase/migrations").sort()) await db.exec(readFileSync(`supabase/migrations/${f}`, "utf8"));
   await db.exec(readFileSync("supabase/seed.sql", "utf8"));
   const r = await db.query<{ n: string; unrouted: string }>(
