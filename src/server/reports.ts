@@ -26,6 +26,8 @@ export interface ReportsRepo {
   insert(row: NewReportRow): Promise<StoredReport>;
 }
 
+const SAFE_PATH = /^[A-Za-z0-9._-]+\/[A-Za-z0-9._-]+$/;
+
 export const reportInputSchema = z.object({
   idempotencyKey: z.string().min(8).max(100),
   categoryKey: z.string().min(1).max(50),
@@ -34,6 +36,11 @@ export const reportInputSchema = z.object({
   description: z.string().max(500).optional(),
   photoPaths: z.array(z.string().min(1).max(300)).max(4).default([]),
   audioPath: z.string().min(1).max(300).optional(),
+}).superRefine((v, ctx) => {
+  // La evidencia debe estar en la carpeta de este envío (la clave de idempotencia): no se pueden adjuntar archivos ajenos.
+  const own = (p: string) => SAFE_PATH.test(p) && p.startsWith(`${v.idempotencyKey}/`);
+  v.photoPaths.forEach((p, i) => { if (!own(p)) ctx.addIssue({ code: "custom", path: ["photoPaths", i], message: "foreign_path" }); });
+  if (v.audioPath && !own(v.audioPath)) ctx.addIssue({ code: "custom", path: ["audioPath"], message: "foreign_path" });
 });
 
 export type SubmitResult = { status: 200 | 201 | 400 | 422; body: Record<string, unknown> };
@@ -57,10 +64,20 @@ export async function submitReport(input: unknown, citizenId: string, repo: Repo
   const areaId = routeToArea(data.categoryKey, municipalityId, await repo.areaRules(municipalityId));
   const duplicates = findDuplicates({ categoryKey: data.categoryKey, point }, await repo.nearby(point, data.categoryKey));
 
-  const created = await repo.insert({
-    citizenId, municipalityId, categoryId, areaId, point,
-    description: data.description, audioPath: data.audioPath, idempotencyKey: data.idempotencyKey, photoPaths: data.photoPaths,
-  });
+  let created: StoredReport;
+  try {
+    created = await repo.insert({
+      citizenId, municipalityId, categoryId, areaId, point,
+      description: data.description, audioPath: data.audioPath, idempotencyKey: data.idempotencyKey, photoPaths: data.photoPaths,
+    });
+  } catch (e) {
+    // Dos envíos simultáneos con la misma clave (reintento de la cola + el formulario): gana uno, el otro recibe ese mismo reporte.
+    if ((e as { code?: string }).code === "23505") {
+      const winner = await repo.findByIdempotency(citizenId, data.idempotencyKey);
+      if (winner) return { status: 200, body: { ...winner, duplicates: [] } };
+    }
+    throw e;
+  }
   return {
     status: 201,
     body: {

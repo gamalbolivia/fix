@@ -4,7 +4,7 @@ import type { ExistingReport } from "../../src/domain/duplicates";
 
 const valid = {
   idempotencyKey: "11111111-2222-3333-4444-555555555555",
-  categoryKey: "bache", lat: -17.395, lng: -66.265, description: "Hueco grande", photoPaths: ["k/a.jpg"],
+  categoryKey: "bache", lat: -17.395, lng: -66.265, description: "Hueco grande", photoPaths: ["11111111-2222-3333-4444-555555555555/a.jpg"],
 };
 let stored: StoredReport[];
 let repo: ReportsRepo;
@@ -38,7 +38,8 @@ describe("submitReport", () => {
   });
 
   test("rejects more than 4 photos", async () => {
-    const r = await submitReport({ ...valid, photoPaths: ["1", "2", "3", "4", "5"] }, "u1", repo);
+    const folder = valid.idempotencyKey;
+    const r = await submitReport({ ...valid, photoPaths: [1, 2, 3, 4, 5].map((n) => `${folder}/${n}.jpg`) }, "u1", repo);
     expect(r.status).toBe(400);
   });
 
@@ -68,7 +69,7 @@ describe("submitReport", () => {
     expect(r.body).toMatchObject({ trackingCode: expect.stringMatching(/^FIX-/), status: "recibido", duplicates: [] });
     expect(insert).toHaveBeenCalledWith(expect.objectContaining({
       citizenId: "u1", municipalityId: "muni-1", categoryId: "cat-1", areaId: "area-obras",
-      photoPaths: ["k/a.jpg"], idempotencyKey: valid.idempotencyKey,
+      photoPaths: ["11111111-2222-3333-4444-555555555555/a.jpg"], idempotencyKey: valid.idempotencyKey,
     }));
   });
 
@@ -76,5 +77,26 @@ describe("submitReport", () => {
     existing = [{ id: "old", categoryKey: "bache", status: "recibido", createdAt: new Date(), point: { lat: -17.39501, lng: -66.265 } }];
     const r = await submitReport(valid, "u1", repo);
     expect((r.body as { duplicates: { id: string }[] }).duplicates.map((d) => d.id)).toEqual(["old"]);
+  });
+
+  test("evidence from a folder that is not this report's own is rejected", async () => {
+    const r = await submitReport({ ...valid, photoPaths: ["otro-usuario/foto.jpg"] }, "u1", repo);
+    expect(r.status).toBe(400);
+    expect(insert).not.toHaveBeenCalled();
+    expect((await submitReport({ ...valid, audioPath: "../../x.webm" }, "u1", repo)).status).toBe(400);
+  });
+
+  test("two sends of the same key at once create one report: the loser gets the winner's report", async () => {
+    const winner: StoredReport = { id: "won", trackingCode: "FIX-WINNER", status: "recibido" };
+    let lookups = 0;
+    repo.findByIdempotency = vi.fn(async () => (++lookups === 1 ? null : winner));
+    insert.mockRejectedValueOnce(Object.assign(new Error("duplicate key"), { code: "23505" }));
+    const r = await submitReport(valid, "u1", repo);
+    expect(r).toMatchObject({ status: 200, body: { id: "won", trackingCode: "FIX-WINNER" } });
+  });
+
+  test("any other insert failure is not hidden", async () => {
+    insert.mockRejectedValueOnce(new Error("connection reset"));
+    await expect(submitReport(valid, "u1", repo)).rejects.toThrow("connection reset");
   });
 });
