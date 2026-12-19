@@ -8,6 +8,16 @@ import { supportReport } from "./support";
 
 const OPEN = new Set(["recibido", "asignado", "en_proceso"]);
 
+type NearbyRow = {
+  id: string; tracking_code: string; status: string; lat: number; lng: number; distance_m: number;
+  created_at: string; category_key: string; category_label: string; supports?: number;
+};
+
+/** Primero los de la misma categoría; dentro de cada grupo, el más cercano primero. */
+export function sameCategoryFirst<T extends { category_key: string; distance_m: number }>(rows: T[], categoryKey: string): T[] {
+  return [...rows].sort((a, b) => Number(b.category_key === categoryKey) - Number(a.category_key === categoryKey) || a.distance_m - b.distance_m);
+}
+
 /** Conexiones reales del formulario de reporte (navegador). Se verifican contra un proyecto real en el despliegue. */
 export function createCitizenDeps(): ReportFormDeps {
   // El cliente se crea al primer uso (no al renderizar en el servidor).
@@ -28,13 +38,13 @@ export function createCitizenDeps(): ReportFormDeps {
     },
     async nearby(point, categoryKey) {
       const client = getClient();
-      const { data, error } = await client.rpc("nearby_reports", { lat: point.lat, lng: point.lng, radius_m: 50, category_key: categoryKey });
+      // Todas las categorías: el mismo bache puede llegar con otra categoría. Los de la misma van primero.
+      const { data, error } = await client.rpc("nearby_reports", { lat: point.lat, lng: point.lng, radius_m: 50, category_key: null });
       if (error) throw error;
-      return (data ?? [])
-        .filter((r: { status: string }) => OPEN.has(r.status))
-        .map((r: { id: string; status: never; lat: number; lng: number; created_at: string }) => ({
-          id: r.id, status: r.status, lat: r.lat, lng: r.lng, createdAt: r.created_at,
-        }));
+      return sameCategoryFirst(((data ?? []) as NearbyRow[]).filter((r) => OPEN.has(r.status)), categoryKey).map((r) => ({
+        id: r.id, status: r.status as never, lat: r.lat, lng: r.lng, createdAt: r.created_at, trackingCode: r.tracking_code,
+        categoryKey: r.category_key, categoryLabel: r.category_label, distanceMeters: r.distance_m, supports: Number(r.supports ?? 0),
+      }));
     },
     send: async (draft) => (await sendDraft(draft)) as never,
     enqueue: enqueueReport,

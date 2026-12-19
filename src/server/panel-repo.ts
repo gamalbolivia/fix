@@ -28,7 +28,13 @@ export function createSupabasePanelRepo(db: SupabaseClient): PanelRepo {
       const row: Record<string, unknown> = {};
       if (patch.status) row.status = patch.status;
       if (patch.areaId) row.area_id = patch.areaId;
+      // El motivo viaja con el cambio de estado; el disparador lo copia al historial.
+      if (patch.status) row.status_note = patch.note ?? null;
       const { error } = await db.from("reports").update(row).eq("id", id);
+      if (error) throw error;
+    },
+    async addResolutionPhoto(id, path) {
+      const { error } = await db.from("report_photos").insert({ report_id: id, path, kind: "resolution" });
       if (error) throw error;
     },
     async listForExport(f: ExportFilters): Promise<ExportRow[]> {

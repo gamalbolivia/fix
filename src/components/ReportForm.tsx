@@ -10,13 +10,23 @@ import { AudioNote } from "./AudioNote";
 import { LocationPicker } from "./LocationPicker";
 import { PhotoCapture } from "./PhotoCapture";
 import { SupportButton } from "./SupportButton";
+import { ShareCode } from "./ShareCode";
 import { Timeline } from "./Timeline";
 
-export type NearbyReport = { id: string; status: ReportStatus; lat: number; lng: number; createdAt: string };
+export type NearbyReport = {
+  id: string; status: ReportStatus; lat: number; lng: number; createdAt: string;
+  trackingCode?: string; categoryKey?: string; categoryLabel?: string; distanceMeters?: number; supports?: number;
+};
+
+/** Ícono por categoría (las categorías nuevas usan el genérico). */
+export const CATEGORY_ICON: Record<string, string> = {
+  bache: "🕳️", basura: "🗑️", alumbrado: "💡", fuga_agua: "💧", alcantarillado: "🚧", otro: "📍",
+};
 export type SentReport = { id: string; trackingCode: string; status: ReportStatus };
 
 export type ReportFormDeps = {
   suggest(photo: Blob): Promise<Suggestion>;
+  /** Reclamos abiertos muy cerca. Se buscan todas las categorías: los de la misma categoría van primero. */
   nearby(point: LatLng, categoryKey: string): Promise<NearbyReport[]>;
   send(draft: ReportDraft): Promise<SentReport & Record<string, unknown>>;
   enqueue(draft: ReportDraft): Promise<void>;
@@ -61,6 +71,22 @@ function ContactForm({ reportId, save }: { reportId: string; save: (id: string, 
   );
 }
 
+function StepTitle({ id, n, done, children }: { id: string; n: number; done: boolean; children: React.ReactNode }) {
+  return (
+    <h2 id={id} className="flex items-center gap-3 text-lg font-bold">
+      <span aria-hidden="true" className={`fix-step-num ${done ? "fix-step-done" : ""}`}>{done ? "✓" : n}</span>
+      {children}
+    </h2>
+  );
+}
+
+/** Pequeña vibración al enviar (si el teléfono lo permite y no pidió reducir movimiento). */
+function celebrate() {
+  if (typeof window === "undefined" || typeof navigator === "undefined" || !("vibrate" in navigator)) return;
+  if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+  try { navigator.vibrate(40); } catch { /* sin vibración */ }
+}
+
 export function ReportForm({ categories, deps, initialLocation = null }: { categories: CategoryOption[]; deps: ReportFormDeps; initialLocation?: LatLng | null }) {
   const [photos, setPhotos] = useState<Blob[]>([]);
   const [audio, setAudio] = useState<Blob | null>(null);
@@ -75,6 +101,7 @@ export function ReportForm({ categories, deps, initialLocation = null }: { categ
   const touchedCategory = useRef(false);
   const touchedDescription = useRef(false);
   const suggestedFor = useRef<Blob | null>(null);
+  const [supported, setSupported] = useState(false);
 
   // GAIA mira la primera foto; si falla o duda, el ciudadano elige a mano.
   useEffect(() => {
@@ -95,6 +122,8 @@ export function ReportForm({ categories, deps, initialLocation = null }: { categ
   }, [photos, deps]);
 
   const ready = photos.length > 0 && location !== null && categoryKey !== "";
+  const done = [photos.length > 0, location !== null, categoryKey !== ""];
+  const doneCount = done.filter(Boolean).length;
 
   function draft(): ReportDraft {
     return {
@@ -109,6 +138,7 @@ export function ReportForm({ categories, deps, initialLocation = null }: { categ
     try {
       const report = await deps.send(d);
       setPhase({ name: "sent", report });
+      celebrate();
     } catch (e) {
       if (e instanceof PermanentSubmitError) {
         setPhase({ name: "editing", error: e.code === "outside_coverage" ? t("outsideCoverage") : t("sendFailed") });
@@ -137,50 +167,114 @@ export function ReportForm({ categories, deps, initialLocation = null }: { categ
   if (phase.name === "sent") {
     return (
       <section aria-live="polite" className="space-y-4">
-        <p role="status">{t("reportSent")}</p>
-        <p className="text-sm">{t("trackingCodeLabel")}</p>
-        <p className="text-2xl font-bold">{phase.report.trackingCode}</p>
+        <p role="status" className="text-lg font-bold">{t("reportSent")}</p>
+        <div className="fix-stamp-wrap">
+          <p className="text-sm">{t("trackingCodeLabel")}</p>
+          <p className="fix-plate fix-stamp">{phase.report.trackingCode}</p>
+        </div>
+        <ShareCode code={phase.report.trackingCode} />
         <Timeline events={[{ status: phase.report.status, at: new Date().toISOString() }]} />
         {deps.saveContact && <ContactForm reportId={phase.report.id} save={deps.saveContact} />}
         <a href="/mis-reclamos" className="fix-btn-secondary">{t("myReportsLink")}</a>
       </section>
     );
   }
-  if (phase.name === "queued") return <p role="status">{t("reportPending")}</p>;
-  if (phase.name === "duplicates") {
+  if (phase.name === "queued") {
     return (
-      <section className="space-y-3">
-        <p role="status">{t("nearbyFound")}</p>
-        {phase.nearby.map((n) => <SupportButton key={n.id} reportId={n.id} support={deps.support} />)}
-        <button type="button" className="min-h-12 rounded-lg border px-4" onClick={() => void onSubmit(true)}>{t("nearbyAnyway")}</button>
+      <section className="fix-card fix-enter space-y-3">
+        <p role="status">{t("reportPending")}</p>
+        <a href="/mis-reclamos" className="fix-btn-secondary">{t("myReportsLink")}</a>
+      </section>
+    );
+  }
+  if (phase.name === "duplicates") {
+    if (supported) {
+      return (
+        <section className="fix-card fix-pop space-y-3" aria-live="polite">
+          <p role="status" className="text-lg font-bold">{t("supportThanks")}</p>
+          <p className="text-sm">{t("supportFollow")}</p>
+          <a href="/notificaciones" className="fix-btn">{t("notificationsTitle")}</a>
+          <a href="/cerca" className="fix-btn-secondary">{t("nearby")}</a>
+        </section>
+      );
+    }
+    return (
+      <section className="fix-enter space-y-3">
+        <h2 role="status" className="text-xl font-bold">{t("nearbyFound")}</h2>
+        <p className="text-sm">{t("nearbyFoundHint")}</p>
+        <ul className="space-y-3">
+          {phase.nearby.map((n) => (
+            <li key={n.id} className="fix-card space-y-2">
+              <p className="flex flex-wrap items-center gap-2 font-semibold">
+                <span aria-hidden="true" className="text-2xl">{CATEGORY_ICON[n.categoryKey ?? ""] ?? "📍"}</span>
+                {n.categoryLabel ?? categories.find((c) => c.key === categoryKey)?.label}
+                <span className="font-normal">· {t(`status_${n.status}` as const)}</span>
+              </p>
+              <p className="text-sm opacity-80">
+                {[n.trackingCode, n.distanceMeters !== undefined ? t("metersAway").replace("{n}", String(Math.round(n.distanceMeters))) : null,
+                  t("supportsCount").replace("{n}", String(n.supports ?? 0))].filter(Boolean).join(" · ")}
+              </p>
+              <SupportButton reportId={n.id} support={deps.support} onDone={() => setSupported(true)} />
+            </li>
+          ))}
+        </ul>
+        <button type="button" className="fix-btn-secondary w-full" onClick={() => void onSubmit(true)}>{t("nearbyAnyway")}</button>
       </section>
     );
   }
 
   const sending = phase.name === "sending";
   return (
-    <form onSubmit={(e) => { e.preventDefault(); void onSubmit(); }} className="space-y-5">
+    <form onSubmit={(e) => { e.preventDefault(); void onSubmit(); }} className="space-y-6">
       <p className="rounded-lg border p-3 text-sm">{t("emergencyNote")}</p>
-      <PhotoCapture onChange={setPhotos} />
-      {suggesting && <p role="status">{t("suggestLoading")}</p>}
-      <div>
-        <label htmlFor="category">{t("categoryLabel")}</label>
-        <select id="category" value={categoryKey} className="block min-h-12 w-full rounded-lg border px-3"
-          onChange={(e) => { touchedCategory.current = true; setSuggested(false); setCategoryKey(e.target.value); }}>
-          <option value="">{t("categoryPick")}</option>
-          {categories.map((c) => <option key={c.key} value={c.key}>{c.label}</option>)}
-        </select>
-        {suggested && <p className="text-sm">{t("categorySuggested")}</p>}
+      <div className="space-y-1">
+        <div className="flex gap-1" role="progressbar" aria-label={t("formProgress")} aria-valuemin={0} aria-valuemax={3} aria-valuenow={doneCount}>
+          {done.map((d, i) => <span key={i} className={`fix-progress-seg ${d ? "fix-progress-on" : ""}`} />)}
+        </div>
+        <p className="text-xs opacity-80">{t("formProgressText").replace("{n}", String(doneCount))}</p>
       </div>
-      <div>
-        <label htmlFor="description">{t("descriptionLabel")}</label>
-        <textarea id="description" maxLength={500} value={description} className="block min-h-24 w-full rounded-lg border p-3"
-          onChange={(e) => { touchedDescription.current = true; setDescription(e.target.value); }} />
-      </div>
-      <AudioNote onChange={setAudio} />
-      <LocationPicker value={location} onChange={setLocation} skipAutoLocate={initialLocation !== null} />
+
+      <section aria-labelledby="step-photo" className="space-y-3">
+        <StepTitle id="step-photo" n={1} done={done[0]}>{t("stepPhoto")}</StepTitle>
+        <PhotoCapture onChange={setPhotos} scanning={suggesting} />
+        {suggesting && <p role="status" className="fix-gaia-status">{t("suggestLoading")}</p>}
+      </section>
+
+      <section aria-labelledby="step-place" className="space-y-3">
+        <StepTitle id="step-place" n={2} done={done[1]}>{t("stepPlace")}</StepTitle>
+        <LocationPicker value={location} onChange={setLocation} skipAutoLocate={initialLocation !== null} />
+      </section>
+
+      <section aria-labelledby="step-what" className="space-y-4">
+        <StepTitle id="step-what" n={3} done={done[2]}>{t("stepWhat")}</StepTitle>
+        <fieldset>
+          <legend className="mb-2 font-semibold">{t("categoryLabel")}</legend>
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+            {categories.map((c) => {
+              const checked = categoryKey === c.key;
+              return (
+                <label key={c.key} className={`fix-tile ${checked ? "fix-tile-on" : ""}`}>
+                  <input type="radio" name="category" value={c.key} checked={checked} className="sr-only"
+                    onChange={() => { touchedCategory.current = true; setSuggested(false); setCategoryKey(c.key); }} />
+                  <span aria-hidden="true" className="text-2xl">{CATEGORY_ICON[c.key] ?? "📍"}</span>
+                  <span>{c.label}</span>
+                  {checked && suggested && <span className="fix-gaia-tag">GAIA</span>}
+                </label>
+              );
+            })}
+          </div>
+          {suggested && <p className="mt-2 text-sm">{t("categorySuggested")}</p>}
+        </fieldset>
+        <div>
+          <label htmlFor="description">{t("descriptionLabel")}</label>
+          <textarea id="description" maxLength={500} value={description} className="block min-h-24 w-full rounded-lg border p-3"
+            onChange={(e) => { touchedDescription.current = true; setDescription(e.target.value); }} />
+        </div>
+        <AudioNote onChange={setAudio} />
+      </section>
+
       {phase.name === "editing" && phase.error && <p role="alert">{phase.error}</p>}
-      <button type="submit" disabled={!ready || sending} className="fix-btn w-full">
+      <button type="submit" disabled={!ready || sending} className={`fix-btn w-full ${sending ? "fix-sending" : ""}`}>
         {sending ? t("sending") : t("sendReport")}
       </button>
     </form>

@@ -2,7 +2,7 @@ import type { ReportStatus } from "./status";
 
 export type MapReport = {
   id: string; trackingCode: string; categoryKey: string; categoryLabel: string; status: ReportStatus;
-  lat: number; lng: number; distanceMeters: number; createdAt: string; updatedAt: string;
+  lat: number; lng: number; distanceMeters: number; createdAt: string; updatedAt: string; supports?: number;
 };
 export type StatusGroup = "abiertos" | "cerrados" | "todos";
 export type SortKey = "recientes" | "cercanos";

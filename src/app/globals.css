@@ -19,3 +19,61 @@ body { background: var(--fix-bg); color: var(--fix-text); }
 :focus-visible { outline: 3px solid var(--fix-accent); outline-offset: 3px; }
 input, select, textarea { background: var(--fix-bg); color: var(--fix-text); border-width:2px; border-color: var(--fix-line); }
 a { text-underline-offset: 3px; }
+
+/* ---------- Piezas nuevas ---------- */
+/* Código de seguimiento como placa de obra. */
+.fix-plate { display:inline-block; background: var(--fix-primary); color: var(--fix-on-primary); border:3px solid #111111; border-radius:.75rem;
+  padding:.35rem 1rem; font-size:1.75rem; font-weight:900; letter-spacing:.06em; box-shadow:0 4px 0 #111111; font-variant-numeric: tabular-nums; }
+.fix-step-num { display:inline-flex; align-items:center; justify-content:center; width:2rem; height:2rem; border-radius:999px; border:2px solid var(--fix-line);
+  font-weight:900; font-size:1rem; transition: background-color .2s, color .2s, border-color .2s; }
+.fix-step-done { background: var(--fix-primary); color: var(--fix-on-primary); border-color:#111111; }
+.fix-progress-seg { flex:1; height:.5rem; border-radius:999px; background: rgba(245,245,240,.18); overflow:hidden; position:relative; }
+.fix-progress-seg::after { content:""; position:absolute; inset:0; background: var(--fix-primary); transform: scaleX(0); transform-origin:left; transition: transform .3s ease-out; }
+.fix-progress-on::after { transform: scaleX(1); }
+/* Categorías como fichas grandes. */
+.fix-tile { position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:.25rem; min-height:5.5rem; padding:.5rem;
+  border:2px solid var(--fix-line); border-radius:.75rem; background: var(--fix-surface); font-weight:700; text-align:center; cursor:pointer;
+  transition: transform .15s, background-color .15s, border-color .15s; }
+.fix-tile:has(input:focus-visible) { outline:3px solid var(--fix-accent); outline-offset:3px; }
+.fix-tile-on { background: var(--fix-primary); color: var(--fix-on-primary); border-color:#111111; box-shadow:0 3px 0 #111111; }
+.fix-gaia-tag { position:absolute; top:.3rem; right:.3rem; font-size:.625rem; font-weight:900; background:#111111; color: var(--fix-primary); border-radius:.375rem; padding:.05rem .35rem; }
+.fix-chip { min-height:2.75rem; padding:0 1rem; border-radius:999px; border:2px solid var(--fix-line); font-weight:700; }
+.fix-chip-on { background: var(--fix-primary); color: var(--fix-on-primary); border-color:#111111; }
+.fix-chip-warn { border-radius:.375rem; padding:.05rem .5rem; font-size:.75rem; font-weight:800; background: var(--fix-accent); color:#111111; }
+.fix-card-on { border-color: var(--fix-primary); box-shadow: 0 0 0 3px var(--fix-primary); }
+.fix-cluster { width:40px; height:40px; border-radius:999px; background: var(--fix-primary); color:#111111; border:3px solid #111111; display:flex;
+  align-items:center; justify-content:center; font-weight:900; box-shadow:0 2px 6px rgba(0,0,0,.4); }
+/* Línea de tiempo con puntos. */
+.fix-timeline ol { position:relative; }
+.fix-timeline ol::before { content:""; position:absolute; left:.5rem; top:.4rem; bottom:.4rem; width:2px; background: rgba(245,245,240,.25); }
+.fix-tl-dot { position:absolute; left:0; top:.2rem; width:1.05rem; height:1.05rem; border-radius:999px; background: var(--fix-primary); border:2px solid #111111; }
+.fix-tl-dot-off { background:#667085; }
+.fix-tl-dot-todo { background: var(--fix-bg); border-color: rgba(245,245,240,.5); border-style:dashed; }
+.fix-skeleton { background: linear-gradient(90deg, rgba(245,245,240,.06) 0%, rgba(245,245,240,.14) 50%, rgba(245,245,240,.06) 100%); background-size:200% 100%; }
+.fix-scan { position:absolute; inset:0; pointer-events:none; background: linear-gradient(180deg, transparent 0%, rgba(255,196,0,.0) 40%, rgba(255,196,0,.55) 50%, rgba(255,196,0,0) 60%, transparent 100%); background-size:100% 220%; }
+
+/* ---------- Animaciones: solo si el teléfono no pidió reducir movimiento ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes fix-enter { from { opacity:0; transform: translateY(8px); } to { opacity:1; transform:none; } }
+  @keyframes fix-stamp { 0% { opacity:0; transform: scale(1.8) rotate(-8deg); } 60% { opacity:1; transform: scale(.94) rotate(-2deg); } 100% { transform: scale(1) rotate(-2deg); } }
+  @keyframes fix-pop { 0% { transform: scale(.9); opacity:0; } 70% { transform: scale(1.03); opacity:1; } 100% { transform: scale(1); } }
+  @keyframes fix-pin-drop { 0% { translate: 0 -40px; opacity:0; } 70% { translate: 0 3px; opacity:1; } 100% { translate: 0 0; } }
+  @keyframes fix-scan { from { background-position: 0 120%; } to { background-position: 0 -120%; } }
+  @keyframes fix-shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+  @keyframes fix-hazard { from { background-position: 0 0; } to { background-position: 39.6px 0; } }
+  @keyframes fix-dot-now { 0% { box-shadow: 0 0 0 0 rgba(255,196,0,.7); } 100% { box-shadow: 0 0 0 10px rgba(255,196,0,0); } }
+  @keyframes fix-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+  .fix-enter { animation: fix-enter .28s ease-out both; }
+  .fix-stamp { animation: fix-stamp .45s cubic-bezier(.2,.9,.3,1.2) both; }
+  .fix-pop { animation: fix-pop .3s ease-out both; }
+  .fix-pin { animation: fix-pin-drop .35s ease-out both; }
+  .fix-scan { animation: fix-scan 1.4s linear infinite; }
+  .fix-skeleton { animation: fix-shimmer 1.4s linear infinite; }
+  .fix-tl-item { animation: fix-enter .3s ease-out both; }
+  .fix-tl-dot-now { animation: fix-dot-now 1.6s ease-out infinite; }
+  .fix-meter { transform-origin:left; animation: fix-grow .6s ease-out both; }
+  .fix-tile:active { transform: scale(.97); }
+  /* Mientras se envía, la franja de obra del botón avanza. */
+  .fix-sending { background: repeating-linear-gradient(-45deg, #FFC400 0 14px, #FFD84D 14px 28px); background-size: 39.6px 100%; animation: fix-hazard .6s linear infinite; }
+}
