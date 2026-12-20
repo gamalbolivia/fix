@@ -93,6 +93,8 @@ export function ReportForm({ categories, deps, initialLocation = null }: { categ
   const [photos, setPhotos] = useState<Blob[]>([]);
   const [audio, setAudio] = useState<Blob | null>(null);
   const [location, setLocation] = useState<LatLng | null>(initialLocation);
+  // La ubicación que llega sola por GPS no cuenta como paso listo hasta que la persona la confirma.
+  const [placeConfirmed, setPlaceConfirmed] = useState(initialLocation !== null);
   const [categoryKey, setCategoryKey] = useState("");
   const [description, setDescription] = useState("");
   const [suggested, setSuggested] = useState(false);
@@ -123,8 +125,9 @@ export function ReportForm({ categories, deps, initialLocation = null }: { categ
     return () => { cancelled = true; };
   }, [photos, deps]);
 
-  const ready = photos.length > 0 && location !== null && categoryKey !== "";
-  const done = [photos.length > 0, location !== null, categoryKey !== ""];
+  const placeDone = location !== null && placeConfirmed;
+  const ready = photos.length > 0 && placeDone && categoryKey !== "";
+  const done = [photos.length > 0, placeDone, categoryKey !== ""];
   const doneCount = done.filter(Boolean).length;
   // Paso actual: el primero que falta (aunque un paso posterior ya esté listo, p. ej. la ubicación automática).
   const activeIndex = done.indexOf(false);
@@ -247,7 +250,11 @@ export function ReportForm({ categories, deps, initialLocation = null }: { categ
 
       <section aria-labelledby="step-place" className="space-y-3">
         <StepTitle id="step-place" n={2} done={done[1]} active={activeIndex === 1}>{t("stepPlace")}</StepTitle>
-        <LocationPicker value={location} onChange={setLocation} skipAutoLocate={initialLocation !== null} />
+        <LocationPicker value={location} skipAutoLocate={initialLocation !== null}
+          onChange={(p, source = "user") => { setLocation(p); setPlaceConfirmed(source === "user"); }} />
+        {location !== null && !placeConfirmed && (
+          <button type="button" className="fix-btn w-full" onClick={() => setPlaceConfirmed(true)}>{t("confirmPlace")}</button>
+        )}
       </section>
 
       <section aria-labelledby="step-what" className="space-y-4">

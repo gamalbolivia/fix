@@ -11,7 +11,8 @@ const DefaultMapView = dynamic(() => import("./MapView"), { ssr: false });
 
 type Props = {
   value: LatLng | null;
-  onChange: (p: LatLng) => void;
+  /** source "auto": la ubicación llegó sola al abrir (GPS); "user": la persona buscó, tocó el mapa o pidió su ubicación. */
+  onChange: (p: LatLng, source?: "auto" | "user") => void;
   geolocate?: () => Promise<Fix>;
   geocodeFn?: (q: string) => Promise<GeoResult[]>;
   MapView?: ComponentType<MapViewProps>;
@@ -27,7 +28,7 @@ export function LocationPicker({ value, onChange, geolocate = browserGeolocate, 
 
   useEffect(() => {
     if (skipAutoLocate) return;
-    void locate().then((p) => { if (p) onChange(p); });
+    void locate().then((p) => { if (p) onChange(p, "auto"); });
     // Solo al abrir el selector.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -39,7 +40,7 @@ export function LocationPicker({ value, onChange, geolocate = browserGeolocate, 
     return () => { live = false; };
   }, [query, geocodeFn]);
 
-  const place = (p: LatLng) => { placeManually(p); onChange(p); };
+  const place = (p: LatLng) => { placeManually(p); onChange(p, "user"); };
   const message =
     picker.status === "locating" ? t("locationLocating")
     : picker.status === "located" ? `${t("locationFound")}${picker.accuracy ? ` (±${Math.round(picker.accuracy)} m)` : ""}`
@@ -63,7 +64,7 @@ export function LocationPicker({ value, onChange, geolocate = browserGeolocate, 
       )}
       <MapView value={value} onPlace={place} />
       <p role="status" aria-live="polite" className="text-sm">{message}</p>
-      <button type="button" className="min-h-12 rounded-xl border px-4 font-semibold" onClick={() => void locate().then((p) => p && onChange(p))}>{t("useMyLocation")}</button>
+      <button type="button" className="min-h-12 rounded-xl border px-4 font-semibold" onClick={() => void locate().then((p) => p && onChange(p, "user"))}>{t("useMyLocation")}</button>
     </div>
   );
 }

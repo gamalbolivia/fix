@@ -47,7 +47,7 @@ describe("LocationPicker", () => {
     render(<LocationPicker value={null} onChange={onChange} geolocate={denied} MapView={StubMap} />);
     expect(await screen.findByRole("status")).toHaveTextContent(/ubicación/i);
     await userEvent.click(screen.getByText("Colocar marcador"));
-    await waitFor(() => expect(onChange).toHaveBeenCalledWith({ lat: -17.4, lng: -66.28 }));
+    await waitFor(() => expect(onChange).toHaveBeenCalledWith({ lat: -17.4, lng: -66.28 }, "user"));
   });
 
   test("the search box lists results and choosing one reports its location", async () => {
@@ -56,6 +56,6 @@ describe("LocationPicker", () => {
     render(<LocationPicker value={null} onChange={onChange} geolocate={denied} MapView={StubMap} geocodeFn={geocodeFn} />);
     await userEvent.type(screen.getByRole("searchbox"), "america");
     await userEvent.click(await screen.findByText("Av. América"));
-    expect(onChange).toHaveBeenCalledWith({ lat: -17.39, lng: -66.15 });
+    expect(onChange).toHaveBeenCalledWith({ lat: -17.39, lng: -66.15 }, "user");
   });
 });
