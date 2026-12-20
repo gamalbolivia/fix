@@ -33,3 +33,16 @@ describe("Timeline", () => {
     expect(screen.getByText(/No procede/i)).toBeInTheDocument();
   });
 });
+
+describe("Timeline: pasos que faltan y motivo", () => {
+  test("muestra en gris los pasos que faltan", () => {
+    render(<Timeline events={[{ status: "recibido", at: "2026-12-01T10:00:00Z" }]} />);
+    const next = within(screen.getByRole("list", { name: /próximos pasos/i })).getAllByRole("listitem");
+    expect(next.map((i) => i.textContent)).toEqual(["Asignado", "En proceso", "Resuelto"]);
+  });
+  test("un rechazo muestra su motivo y no ofrece más pasos", () => {
+    render(<Timeline events={[{ status: "recibido", at: "2026-12-01T10:00:00Z" }, { status: "rechazado", at: "2026-12-02T10:00:00Z", note: "Es propiedad privada" }]} />);
+    expect(screen.getByText(/Motivo: Es propiedad privada/)).toBeInTheDocument();
+    expect(screen.queryByRole("list", { name: /próximos pasos/i })).toBeNull();
+  });
+});

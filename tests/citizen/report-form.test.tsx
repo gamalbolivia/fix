@@ -36,7 +36,7 @@ beforeEach(() => {
 async function fill({ category }: { category?: string } = {}) {
   fireEvent.click(screen.getByText("agregar-foto-prueba"));
   fireEvent.click(screen.getByText("marcar-ubicacion-prueba"));
-  if (category) fireEvent.change(await screen.findByLabelText(/categoría/i), { target: { value: category } });
+  if (category) fireEvent.click(await screen.findByRole("radio", { name: new RegExp(category, "i") }));
 }
 
 describe("ReportForm", () => {
@@ -48,7 +48,7 @@ describe("ReportForm", () => {
   test("GAIA suggests the category and the description from the photo", async () => {
     render(<ReportForm categories={categories} deps={deps} />);
     await fill();
-    await waitFor(() => expect(screen.getByLabelText(/categoría/i)).toHaveValue("bache"));
+    await waitFor(() => expect(screen.getByRole("radio", { name: /bache/i })).toBeChecked());
     expect(screen.getByLabelText(/descripción/i)).toHaveValue("Bache en la calzada");
   });
 
@@ -68,7 +68,7 @@ describe("ReportForm", () => {
     fireEvent.click(screen.getByText("agregar-foto-prueba"));
     fireEvent.click(screen.getByText("marcar-ubicacion-prueba"));
     expect(screen.getByRole("button", { name: /enviar reporte/i })).toBeDisabled();
-    fireEvent.change(await screen.findByLabelText(/categoría/i), { target: { value: "bache" } });
+    fireEvent.click(await screen.findByRole("radio", { name: /bache/i }));
     expect(screen.getByRole("button", { name: /enviar reporte/i })).toBeEnabled();
   });
 
@@ -180,5 +180,35 @@ describe("ReportForm", () => {
     await fill({ category: "bache" });
     fireEvent.click(screen.getByRole("button", { name: /enviar reporte/i }));
     expect(await screen.findByText("FIX-A1B2C3")).toBeInTheDocument();
+  });
+
+  test("the nearby lookup covers every category and shows what the other report is", async () => {
+    deps.nearby = vi.fn(async () => [{ id: "r9", status: "asignado" as const, lat: -17.39, lng: -66.23, createdAt: "2026-12-01T00:00:00Z",
+      trackingCode: "FIX-ZZZ999", categoryKey: "basura", categoryLabel: "Basura", distanceMeters: 18, supports: 4 }]);
+    render(<ReportForm categories={categories} deps={deps} />);
+    await fill({ category: "bache" });
+    fireEvent.click(screen.getByRole("button", { name: /enviar reporte/i }));
+    expect(await screen.findByText(/FIX-ZZZ999/)).toHaveTextContent(/a 18 m · 4 vecinos afectados/);
+    fireEvent.click(screen.getByRole("button", { name: /me afecta también/i }));
+    expect(await screen.findByRole("link", { name: /avisos/i })).toHaveAttribute("href", "/notificaciones");
+  });
+
+  test("after sending the code can be copied or shared", async () => {
+    render(<ReportForm categories={categories} deps={deps} />);
+    await fill({ category: "bache" });
+    fireEvent.click(screen.getByRole("button", { name: /enviar reporte/i }));
+    await screen.findByText("FIX-A1B2C3");
+    expect(screen.getByRole("button", { name: /copiar código/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /compartir/i })).toBeInTheDocument();
+  });
+
+  test("the progress bar counts the finished steps", async () => {
+    deps.suggest = vi.fn(async () => ({ categoryKey: null }));
+    render(<ReportForm categories={categories} deps={deps} />);
+    const bar = screen.getByRole("progressbar", { name: /avance/i });
+    expect(bar).toHaveAttribute("aria-valuenow", "0");
+    fireEvent.click(screen.getByText("agregar-foto-prueba"));
+    fireEvent.click(screen.getByText("marcar-ubicacion-prueba"));
+    expect(bar).toHaveAttribute("aria-valuenow", "2");
   });
 });

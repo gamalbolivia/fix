@@ -63,16 +63,21 @@ function DailyChart({ daily }: { daily: { date: string; count: number }[] }) {
 function Summary({ reports, now }: { reports: PanelReport[]; now: number }) {
   const d = useMemo(() => buildDashboard(reports.map((r) => ({
     id: r.id, status: r.status, categoryLabel: r.categoryLabel, areaLabel: r.areaLabel,
-    createdAt: r.createdAt, respondedAt: r.respondedAt, updatedAt: r.respondedAt ?? r.createdAt,
+    createdAt: r.createdAt, respondedAt: r.respondedAt, updatedAt: r.updatedAt ?? r.respondedAt ?? r.createdAt,
+    resolvedAt: r.resolvedAt ?? null, fixConfirmed: r.fixConfirmed ?? null,
   })), now), [reports, now]);
+  const hours = (h: number | null) => (h === null ? "—" : h >= 48 ? `${Math.round(h / 24)} días` : `${Math.round(h * 10) / 10} h`);
   const trend = d.last7 - d.prev7;
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-6">
         <Kpi label="Reclamos" value={String(d.total)} hint={`${d.last7} en 7 días (${trend >= 0 ? "+" : ""}${trend} vs. semana previa)`} />
         <Kpi label="Abiertos" value={String(d.open)} hint={d.stale ? `${d.stale} sin novedades +30 días` : "Ninguno estancado"} />
         <Kpi label="Resueltos" value={d.resolutionRate === null ? "—" : `${Math.round(d.resolutionRate * 100)}%`} hint={`${d.resolved} resueltos`} />
         <Kpi label={t("meanResponse")} value={d.meanResponseHours === null ? "—" : `${Math.round(d.meanResponseHours * 10) / 10} h`} />
+        <Kpi label={t("meanResolution")} value={hours(d.meanResolutionHours)} hint="Desde que llega hasta que se resuelve" />
+        <Kpi label={t("confirmedKpi")} value={d.confirmedRate === null ? "—" : `${Math.round(d.confirmedRate * 100)}%`}
+          hint={d.reopened ? `${d.reopened} reabiertos porque no se arregló` : "Vecinos que confirmaron el arreglo"} />
       </div>
       <DailyChart daily={d.daily} />
       <div className="grid gap-3 md:grid-cols-3">

@@ -10,13 +10,21 @@ export interface PanelRepo {
   get(id: string): Promise<PanelReportRow | null>;
   areaInMunicipality(areaId: string, municipalityId: string): Promise<boolean>;
   /** Cambia estado/área. El historial (report_events) lo registra el disparador de la base de datos. */
-  update(id: string, patch: { status?: ReportStatus; areaId?: string }): Promise<void>;
+  update(id: string, patch: ReportPatch): Promise<void>;
+  /** Foto de "después" que el personal ya subió al almacenamiento (ruta dentro del bucket de evidencias). */
+  addResolutionPhoto?(id: string, path: string): Promise<void>;
   listForExport(filters: ExportFilters): Promise<ExportRow[]>;
 }
 
+export type ReportPatch = { status?: ReportStatus; areaId?: string; note?: string };
+
 const STATUSES = ["recibido", "asignado", "en_proceso", "resuelto", "rechazado"] as const;
-const patchSchema = z.object({ status: z.enum(STATUSES).optional(), areaId: z.string().min(1).optional() })
-  .refine((v) => v.status !== undefined || v.areaId !== undefined, "empty");
+const patchSchema = z.object({
+  status: z.enum(STATUSES).optional(),
+  areaId: z.string().min(1).optional(),
+  note: z.string().trim().max(500).optional(),
+  resolutionPhotoPath: z.string().regex(/^resolution\/[\w-]+\/[\w-]+\.jpg$/).optional(),
+}).refine((v) => v.status !== undefined || v.areaId !== undefined, "empty");
 
 type Result = { status: number; body: Record<string, unknown> };
 
@@ -32,10 +40,20 @@ export async function updateReport(input: unknown, reportId: string, staff: Staf
   if (patch.status && patch.status !== current.status && !canTransition(current.status, patch.status)) {
     return { status: 409, body: { error: "invalid_transition", from: current.status, to: patch.status } };
   }
+  // Rechazar sin explicar no ayuda al vecino: el motivo es obligatorio.
+  if (patch.status === "rechazado" && patch.status !== current.status && !patch.note) {
+    return { status: 400, body: { error: "reason_required" } };
+  }
+  if (patch.resolutionPhotoPath && (patch.status !== "resuelto" || !patch.resolutionPhotoPath.startsWith(`resolution/${reportId}/`))) {
+    return { status: 400, body: { error: "invalid_photo" } };
+  }
   if (patch.areaId && !(await repo.areaInMunicipality(patch.areaId, staff.municipalityId))) {
     return { status: 400, body: { error: "invalid_area" } };
   }
-  await repo.update(reportId, patch);
+  const { resolutionPhotoPath, ...change } = patch;
+  if (!change.note) delete change.note;
+  await repo.update(reportId, change);
+  if (resolutionPhotoPath && repo.addResolutionPhoto) await repo.addResolutionPhoto(reportId, resolutionPhotoPath);
   return { status: 200, body: { ok: true } };
 }
 

@@ -96,3 +96,25 @@ describe("exportCsv (GET /api/panel/export)", () => {
     expect((await exportCsv({ status: "x" }, staff, repo())).status).toBe(400);
   });
 });
+
+describe("updateReport: motivo y foto de después", () => {
+  test("rechazar exige un motivo", async () => {
+    const r = repo();
+    expect((await updateReport({ status: "rechazado" }, "r1", staff, r)).body).toMatchObject({ error: "reason_required" });
+    expect((await updateReport({ status: "rechazado", note: "   " }, "r1", staff, r)).status).toBe(400);
+    expect(r.update).not.toHaveBeenCalled();
+    expect((await updateReport({ status: "rechazado", note: "Es propiedad privada" }, "r1", staff, r)).status).toBe(200);
+    expect(r.update).toHaveBeenCalledWith("r1", { status: "rechazado", note: "Es propiedad privada" });
+  });
+
+  test("al resolver se guarda la foto de después de ese mismo reclamo", async () => {
+    const addResolutionPhoto = vi.fn(async () => {});
+    const r = repo({ get: async () => ({ id: "r1", municipalityId: "m1", status: "en_proceso", areaId: null }), addResolutionPhoto });
+    const ok = await updateReport({ status: "resuelto", resolutionPhotoPath: "resolution/r1/abc.jpg" }, "r1", staff, r);
+    expect(ok.status).toBe(200);
+    expect(r.update).toHaveBeenCalledWith("r1", { status: "resuelto" });
+    expect(addResolutionPhoto).toHaveBeenCalledWith("r1", "resolution/r1/abc.jpg");
+    const other = await updateReport({ status: "resuelto", resolutionPhotoPath: "resolution/r2/abc.jpg" }, "r1", staff, r);
+    expect(other.status).toBe(400);
+  });
+});

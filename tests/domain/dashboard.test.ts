@@ -48,3 +48,23 @@ describe("buildDashboard", () => {
     expect(e.meanResponseHours).toBeNull();
   });
 });
+
+describe("buildDashboard: hora de Bolivia y resolución", () => {
+  it("un reclamo de las 21:00 en La Paz cuenta en ese día, no en el siguiente de UTC", () => {
+    const now = Date.parse("2026-12-18T15:00:00Z"); // 11:00 en La Paz del 18
+    const d = buildDashboard([r({ createdAt: "2026-12-18T01:00:00Z" })], now); // 21:00 del 17 en La Paz
+    expect(d.daily.at(-1)?.date).toBe("2026-12-18");
+    expect(d.daily.find((x) => x.date === "2026-12-17")?.count).toBe(1);
+    expect(d.daily.find((x) => x.date === "2026-12-18")?.count).toBe(0);
+  });
+  it("tiempo medio de resolución y confirmación del vecino", () => {
+    const d = buildDashboard([
+      r({ id: "a", status: "resuelto", createdAt: day(3), resolvedAt: new Date(NOW - 3 * 86_400_000 + 10 * 3_600_000).toISOString(), fixConfirmed: true }),
+      r({ id: "b", status: "en_proceso", createdAt: day(5), fixConfirmed: false }),
+      r({ id: "c", status: "resuelto", createdAt: day(2), resolvedAt: new Date(NOW - 2 * 86_400_000 + 20 * 3_600_000).toISOString() }),
+    ], NOW);
+    expect(d.meanResolutionHours).toBeCloseTo(15, 5);
+    expect(d.confirmedRate).toBeCloseTo(0.5, 5);
+    expect(d.reopened).toBe(1);
+  });
+});

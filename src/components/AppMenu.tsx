@@ -8,6 +8,7 @@ const LINKS = [
   { href: "/", label: t("menuReport") },
   { href: "/cerca", label: t("nearby") },
   { href: "/mis-reclamos", label: t("menuMine") },
+  { href: "/transparencia", label: t("transparencyTitle") },
   { href: "/ayuda", label: t("helpLink") },
   { href: "/privacidad", label: t("privacyTitle") },
 ] as const;
