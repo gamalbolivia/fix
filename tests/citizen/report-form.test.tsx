@@ -11,8 +11,11 @@ vi.mock("@/components/PhotoCapture", () => ({
 }));
 vi.mock("@/components/AudioNote", () => ({ AudioNote: () => null }));
 vi.mock("@/components/LocationPicker", () => ({
-  LocationPicker: ({ onChange }: { onChange: (p: { lat: number; lng: number }) => void }) => (
-    <button onClick={() => onChange({ lat: -17.39, lng: -66.23 })}>marcar-ubicacion-prueba</button>
+  LocationPicker: ({ onChange }: { onChange: (p: { lat: number; lng: number }, source?: "auto" | "user") => void }) => (
+    <>
+      <button onClick={() => onChange({ lat: -17.39, lng: -66.23 })}>marcar-ubicacion-prueba</button>
+      <button onClick={() => onChange({ lat: -17.39, lng: -66.23 }, "auto")}>gps-automatico-prueba</button>
+    </>
   ),
 }));
 
@@ -210,5 +213,17 @@ describe("ReportForm", () => {
     fireEvent.click(screen.getByText("agregar-foto-prueba"));
     fireEvent.click(screen.getByText("marcar-ubicacion-prueba"));
     expect(bar).toHaveAttribute("aria-valuenow", "2");
+  });
+
+  test("a location found automatically does not count until the person confirms it", async () => {
+    deps.suggest = vi.fn(async () => ({ categoryKey: null }));
+    render(<ReportForm categories={categories} deps={deps} />);
+    const bar = screen.getByRole("progressbar", { name: /avance/i });
+    fireEvent.click(screen.getByText("gps-automatico-prueba"));
+    expect(bar).toHaveAttribute("aria-valuenow", "0");
+    expect(screen.getByRole("heading", { name: /toma una foto/i })).toHaveAttribute("aria-current", "step");
+    fireEvent.click(screen.getByRole("button", { name: /el problema está aquí/i }));
+    expect(bar).toHaveAttribute("aria-valuenow", "1");
+    expect(screen.queryByRole("button", { name: /el problema está aquí/i })).not.toBeInTheDocument();
   });
 });

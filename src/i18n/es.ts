@@ -12,6 +12,7 @@ export const es = {
   locationUnavailable: "Tu ubicación no está disponible ahora. Busca una dirección o toca el mapa.",
   locationManual: "Marcador colocado a mano.",
   useMyLocation: "Usar mi ubicación",
+  confirmPlace: "Sí, el problema está aquí",
   searchPlaceholder: "Buscar dirección o lugar",
   signInTitle: "Entra a FixMyCity",
   emailLabel: "Correo electrónico",

@@ -71,10 +71,12 @@ function ContactForm({ reportId, save }: { reportId: string; save: (id: string, 
   );
 }
 
-function StepTitle({ id, n, done, children }: { id: string; n: number; done: boolean; children: React.ReactNode }) {
+function StepTitle({ id, n, done, active, children }: { id: string; n: number; done: boolean; active: boolean; children: React.ReactNode }) {
+  // El número se mantiene siempre visible; un paso listo se rellena y lleva una marca ✓ pequeña,
+  // y el siguiente paso pendiente se resalta como el paso actual.
   return (
-    <h2 id={id} className="flex items-center gap-3 text-lg font-bold">
-      <span aria-hidden="true" className={`fix-step-num ${done ? "fix-step-done" : ""}`}>{done ? "✓" : n}</span>
+    <h2 id={id} className="flex items-center gap-3 text-lg font-bold" aria-current={active ? "step" : undefined}>
+      <span aria-hidden="true" className={`fix-step-num ${done ? "fix-step-done" : ""} ${active ? "fix-step-active" : ""}`}>{n}</span>
       {children}
     </h2>
   );
@@ -91,6 +93,8 @@ export function ReportForm({ categories, deps, initialLocation = null }: { categ
   const [photos, setPhotos] = useState<Blob[]>([]);
   const [audio, setAudio] = useState<Blob | null>(null);
   const [location, setLocation] = useState<LatLng | null>(initialLocation);
+  // La ubicación que llega sola por GPS no cuenta como paso listo hasta que la persona la confirma.
+  const [placeConfirmed, setPlaceConfirmed] = useState(initialLocation !== null);
   const [categoryKey, setCategoryKey] = useState("");
   const [description, setDescription] = useState("");
   const [suggested, setSuggested] = useState(false);
@@ -121,9 +125,12 @@ export function ReportForm({ categories, deps, initialLocation = null }: { categ
     return () => { cancelled = true; };
   }, [photos, deps]);
 
-  const ready = photos.length > 0 && location !== null && categoryKey !== "";
-  const done = [photos.length > 0, location !== null, categoryKey !== ""];
+  const placeDone = location !== null && placeConfirmed;
+  const ready = photos.length > 0 && placeDone && categoryKey !== "";
+  const done = [photos.length > 0, placeDone, categoryKey !== ""];
   const doneCount = done.filter(Boolean).length;
+  // Paso actual: el primero que falta (aunque un paso posterior ya esté listo, p. ej. la ubicación automática).
+  const activeIndex = done.indexOf(false);
 
   function draft(): ReportDraft {
     return {
@@ -229,24 +236,29 @@ export function ReportForm({ categories, deps, initialLocation = null }: { categ
       <p className="rounded-lg border p-3 text-sm">{t("emergencyNote")}</p>
       <div className="space-y-1">
         <div className="flex gap-1" role="progressbar" aria-label={t("formProgress")} aria-valuemin={0} aria-valuemax={3} aria-valuenow={doneCount}>
-          {done.map((d, i) => <span key={i} className={`fix-progress-seg ${d ? "fix-progress-on" : ""}`} />)}
+          {/* La barra se llena de izquierda a derecha según cuántos pasos están listos, no según cuál. */}
+          {done.map((_, i) => <span key={i} className={`fix-progress-seg ${i < doneCount ? "fix-progress-on" : ""}`} />)}
         </div>
         <p className="text-xs opacity-80">{t("formProgressText").replace("{n}", String(doneCount))}</p>
       </div>
 
       <section aria-labelledby="step-photo" className="space-y-3">
-        <StepTitle id="step-photo" n={1} done={done[0]}>{t("stepPhoto")}</StepTitle>
+        <StepTitle id="step-photo" n={1} done={done[0]} active={activeIndex === 0}>{t("stepPhoto")}</StepTitle>
         <PhotoCapture onChange={setPhotos} scanning={suggesting} />
         {suggesting && <p role="status" className="fix-gaia-status">{t("suggestLoading")}</p>}
       </section>
 
       <section aria-labelledby="step-place" className="space-y-3">
-        <StepTitle id="step-place" n={2} done={done[1]}>{t("stepPlace")}</StepTitle>
-        <LocationPicker value={location} onChange={setLocation} skipAutoLocate={initialLocation !== null} />
+        <StepTitle id="step-place" n={2} done={done[1]} active={activeIndex === 1}>{t("stepPlace")}</StepTitle>
+        <LocationPicker value={location} skipAutoLocate={initialLocation !== null}
+          onChange={(p, source = "user") => { setLocation(p); setPlaceConfirmed(source === "user"); }} />
+        {location !== null && !placeConfirmed && (
+          <button type="button" className="fix-btn w-full" onClick={() => setPlaceConfirmed(true)}>{t("confirmPlace")}</button>
+        )}
       </section>
 
       <section aria-labelledby="step-what" className="space-y-4">
-        <StepTitle id="step-what" n={3} done={done[2]}>{t("stepWhat")}</StepTitle>
+        <StepTitle id="step-what" n={3} done={done[2]} active={activeIndex === 2}>{t("stepWhat")}</StepTitle>
         <fieldset>
           <legend className="mb-2 font-semibold">{t("categoryLabel")}</legend>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">

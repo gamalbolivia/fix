@@ -26,7 +26,11 @@ a { text-underline-offset: 3px; }
   padding:.35rem 1rem; font-size:1.75rem; font-weight:900; letter-spacing:.06em; box-shadow:0 4px 0 #111111; font-variant-numeric: tabular-nums; }
 .fix-step-num { display:inline-flex; align-items:center; justify-content:center; width:2rem; height:2rem; border-radius:999px; border:2px solid var(--fix-line);
   font-weight:900; font-size:1rem; transition: background-color .2s, color .2s, border-color .2s; }
+.fix-step-num { position:relative; }
 .fix-step-done { background: var(--fix-primary); color: var(--fix-on-primary); border-color:#111111; }
+.fix-step-done::after { content:"✓"; position:absolute; right:-.35rem; bottom:-.35rem; width:1rem; height:1rem; border-radius:999px;
+  background:#111111; color: var(--fix-primary); font-size:.65rem; line-height:1rem; text-align:center; border:1px solid var(--fix-primary); }
+.fix-step-active:not(.fix-step-done) { border-color: var(--fix-primary); color: var(--fix-primary); box-shadow: 0 0 0 3px rgba(255,196,0,.3); }
 .fix-progress-seg { flex:1; height:.5rem; border-radius:999px; background: rgba(245,245,240,.18); overflow:hidden; position:relative; }
 .fix-progress-seg::after { content:""; position:absolute; inset:0; background: var(--fix-primary); transform: scaleX(0); transform-origin:left; transition: transform .3s ease-out; }
 .fix-progress-on::after { transform: scaleX(1); }
