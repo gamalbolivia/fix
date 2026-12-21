@@ -18,7 +18,7 @@ export const FAQ: FaqSection[] = [
       { q: "¿Qué puedo reportar?", a: "Baches, basura, alumbrado público, fugas de agua, alcantarillado y otros problemas de la vía pública que le corresponden al municipio." },
       { q: "¿Qué no debo reportar con FixMyCity?", a: "Emergencias ni delitos. Si hay riesgo para la vida, llama a los servicios de emergencia. Tampoco reportes asuntos privados entre vecinos." },
       { q: "¿Los reportes son públicos?", a: "El mapa muestra el lugar, el tipo y el estado de cada reclamo para evitar duplicados. No muestra tu nombre, tu contacto, tus fotos ni tu descripción." },
-      { q: "¿Para qué sirve dejar un celular o un correo?", a: "Es opcional. Sirve para que el municipio pueda contactarte si necesita más datos de tu reclamo. Solo lo ven tú y el personal de tu municipio. Por ahora FixMyCity no envía avisos automáticos: revisa el estado en «Mis reclamos»." },
+      { q: "¿Para qué sirve dejar un celular o un correo?", a: "Es opcional. Sirve para que el municipio pueda contactarte si necesita más datos de tu reclamo. Solo lo ven tú y el personal de tu municipio. Por ahora FixMyCity no envía avisos a ese celular o correo: revisa el estado en «Mis reclamos» o en «Avisos»." },
     ],
   },
   {
@@ -27,7 +27,7 @@ export const FAQ: FaqSection[] = [
       { q: "¿Cómo sé si mi reclamo avanzó?", a: "Entra a «Mis reclamos» desde el mismo teléfono y abre el reclamo con tu código. Verás cada cambio de estado con su fecha." },
       { q: "¿Qué significan los estados?", a: "Recibido: llegó al municipio. Asignado: lo tiene un área. En proceso: están trabajando en él. Resuelto: se arregló. No procede: el municipio lo cerró porque no le corresponde o no se pudo atender." },
       { q: "¿Qué hago si mi problema no se arregló?", a: "Mira el mapa de «Cerca de mí»: si ya existe un reclamo igual, toca «Me afecta también» para sumar tu apoyo. Los reclamos sin novedades por más de 30 días se marcan para su revisión." },
-      { q: "¿Alguien lo marcó como resuelto y no se arregló?", a: "Todavía no hay un botón para reabrirlo. Por ahora, vuelve a reportarlo con una foto nueva del mismo lugar." },
+      { q: "¿Alguien lo marcó como resuelto y no se arregló?", a: "Abre el reclamo en «Mis reclamos» y, en «¿Se arregló?», toca «No, sigue igual». El reclamo vuelve a «En proceso» y el municipio lo ve marcado en su panel. Solo puede hacerlo quien lo reportó; si te sumaste con «Me afecta también», haz un reporte nuevo con una foto actual." },
     ],
   },
   {

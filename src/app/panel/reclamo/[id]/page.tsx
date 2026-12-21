@@ -6,7 +6,8 @@ import { Timeline } from "@/components/Timeline";
 import { t } from "@/i18n";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { currentStaff } from "@/server/panel-repo";
-import { parsePoint, reportEvents, signedPhotos } from "@/server/report-detail";
+import { VoiceNote } from "@/components/VoiceNote";
+import { parsePoint, reportEvents, signedAudio, signedPhotos } from "@/server/report-detail";
 
 export default async function PanelReclamoPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -14,14 +15,16 @@ export default async function PanelReclamoPage({ params }: { params: Promise<{ i
   const staff = await currentStaff(db);
   if (!staff) notFound();
   const { data: r, error } = await db.from("reports")
-    .select("id, tracking_code, status, description, location, area_id, fix_confirmed, reopen_count, created_at, categories(label_es), report_supports(count)")
+    .select("id, tracking_code, status, description, audio_path, location, area_id, fix_confirmed, reopen_count, created_at, categories(label_es), report_supports(count)")
     .eq("id", id).maybeSingle();
   if (error) return <main className="p-4"><p role="alert">{t("loadFailed")}</p></main>;
   if (!r) notFound();
-  const [events, photos, areasRes, contactRes] = await Promise.all([
+  const audioPath = r.audio_path as string | null;
+  const [events, photos, areasRes, contactRes, audioUrl] = await Promise.all([
     reportEvents(db, id), signedPhotos(db, id),
     db.from("areas").select("id, name").eq("municipality_id", staff.municipalityId).order("name"),
     db.from("report_contacts").select("email, phone").eq("report_id", id).maybeSingle(),
+    audioPath ? signedAudio(db, audioPath) : null,
   ]);
   const point = parsePoint(r.location);
   const supports = (r.report_supports as unknown as { count: number }[] | null)?.[0]?.count ?? 0;
@@ -42,6 +45,7 @@ export default async function PanelReclamoPage({ params }: { params: Promise<{ i
       <div className="grid gap-5 md:grid-cols-2">
         <div className="space-y-4">
           {r.description && <p>{r.description as string}</p>}
+          {audioPath && <VoiceNote url={audioUrl} />}
           <PhotoGallery photos={photos} />
           {point && <MiniMapClient point={point} />}
         </div>

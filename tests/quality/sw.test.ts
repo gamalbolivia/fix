@@ -13,10 +13,10 @@ function loadSw() {
     match: async (req: unknown) => store.get(String((req as { url: string }).url)),
     keys: async () => [], delete: async () => true,
   };
-  const self = { addEventListener: (n: string, f: Listener) => { listeners[n] = f; }, skipWaiting() {}, clients: { claim() {}, matchAll: async () => [] } };
+  const self = { addEventListener: (n: string, f: Listener) => { listeners[n] = f; }, skipWaiting() {}, clients: { claim() {}, matchAll: async () => [], openWindow: vi.fn(async () => null) }, location: { origin: "https://fix.test" }, registration: { showNotification: vi.fn(async () => {}) } };
   const ctx = vm.createContext({ self, caches, URL, Promise, fetch: undefined as unknown });
   vm.runInContext(readFileSync("public/sw.js", "utf8"), ctx);
-  return { listeners, put, store, ctx };
+  return { listeners, put, store, ctx, self };
 }
 
 async function navigate(path: string, { online = true }: { online?: boolean } = {}) {
@@ -45,5 +45,23 @@ describe("service worker privacy", () => {
     let intercepted = false;
     sw.listeners.fetch({ request: { method: "GET", mode: "cors", url: "https://fix.test/api/reports" }, respondWith: () => { intercepted = true; } });
     expect(intercepted).toBe(false);
+  });
+});
+
+describe("service worker: avisos", () => {
+  test("muestra el aviso con el mensaje recibido", () => {
+    const sw = loadSw();
+    sw.listeners.push({ data: { json: () => ({ title: "FixMyCity", body: "Tu reclamo cambió", url: "/reclamo/r1" }) }, waitUntil() {} });
+    expect(sw.self.registration.showNotification).toHaveBeenCalledWith("FixMyCity", expect.objectContaining({ body: "Tu reclamo cambió", data: { url: "/reclamo/r1" } }));
+  });
+  test("un aviso ilegible no rompe nada", () => {
+    const sw = loadSw();
+    sw.listeners.push({ data: { json: () => { throw new Error("x"); } }, waitUntil() {} });
+    expect(sw.self.registration.showNotification).toHaveBeenCalled();
+  });
+  test.each([["/reclamo/r1", "https://fix.test/reclamo/r1"], ["https://otro.test/x", "/notificaciones"]])("al tocar %s abre %s", (url, opened) => {
+    const sw = loadSw();
+    sw.listeners.notificationclick({ notification: { close() {}, data: { url } }, waitUntil() {} });
+    expect(sw.self.clients.openWindow).toHaveBeenCalledWith(opened);
   });
 });

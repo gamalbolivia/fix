@@ -25,3 +25,17 @@ self.addEventListener("sync", (e) => {
     e.waitUntil(self.clients.matchAll().then((cs) => cs.forEach((c) => c.postMessage({ type: "flush" }))));
   }
 });
+// Aviso en el teléfono cuando cambia un reclamo.
+self.addEventListener("push", (e) => {
+  let data = {};
+  try { data = e.data ? e.data.json() : {}; } catch { /* aviso sin contenido legible */ }
+  e.waitUntil(self.registration.showNotification(data.title || "FixMyCity", {
+    body: data.body || "Hay novedades en un reclamo.", icon: "/icon-192.png", lang: "es", data: { url: data.url || "/notificaciones" },
+  }));
+});
+self.addEventListener("notificationclick", (e) => {
+  e.notification.close();
+  const url = new URL((e.notification.data && e.notification.data.url) || "/notificaciones", self.location.origin);
+  // Solo se abren páginas de FixMyCity.
+  e.waitUntil(self.clients.openWindow(url.origin === self.location.origin ? url.href : "/notificaciones"));
+});

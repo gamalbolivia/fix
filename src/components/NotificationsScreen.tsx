@@ -1,36 +1,52 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { t } from "@/i18n";
-import { markRead, subscribePush, type PushDeps } from "@/lib/push";
+import { browserPush, markRead, pushIsOn, subscribePush, unsubscribePush, type PushDeps } from "@/lib/push";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { NotificationList, type NotificationItem } from "./NotificationList";
 
-function browserPush(): PushDeps {
-  return {
-    supported: () => typeof window !== "undefined" && "serviceWorker" in navigator && "PushManager" in window && "Notification" in window,
-    permission: () => Notification.permission,
-    requestPermission: () => Notification.requestPermission(),
-    async subscribe() {
-      const reg = await navigator.serviceWorker.ready;
-      const key = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
-      if (!key) throw new Error("no_vapid_key");
-      const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key });
-      return sub.toJSON() as { endpoint: string };
-    },
-    async save() { /* El envío push real (servidor + claves VAPID) queda para el despliegue; la bandeja interna ya funciona. */ },
-  };
-}
-
 export function NotificationsScreen({ items }: { items: NotificationItem[] }) {
-  const [push, setPush] = useState<"idle" | "on" | "off">("idle");
+  // Sin clave pública no hay forma de enviar avisos al teléfono: no se ofrece un botón que no haría nada.
+  const key = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
   return (
     <div className="space-y-4">
-      <button type="button" className="min-h-12 rounded-lg border px-4" onClick={async () => setPush((await subscribePush(browserPush())) ? "on" : "off")}>
-        {t("pushEnable")}
-      </button>
-      {push === "on" && <p role="status">{t("pushEnabled")}</p>}
-      {push === "off" && <p role="status">{t("pushUnavailable")}</p>}
+      {key && <PushToggle deps={() => browserPush(createSupabaseBrowserClient(), key)} />}
       <NotificationList items={items} markRead={(id) => markRead(id, createSupabaseBrowserClient())} />
+    </div>
+  );
+}
+
+export function PushToggle({ deps }: { deps: () => PushDeps }) {
+  const [state, setState] = useState<"off" | "busy" | "on" | "failed">("off");
+  useEffect(() => {
+    let alive = true;
+    void pushIsOn(deps()).then((on) => { if (alive && on) setState("on"); });
+    return () => { alive = false; };
+    // Solo al abrir la pantalla.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  async function enable() {
+    setState("busy");
+    setState((await subscribePush(deps())) ? "on" : "failed");
+  }
+  async function disable() {
+    setState("busy");
+    setState((await unsubscribePush(deps())) ? "off" : "on");
+  }
+
+  if (state === "on") {
+    return (
+      <div className="space-y-2">
+        <p role="status">{t("pushEnabled")}</p>
+        <button type="button" className="min-h-12 rounded-lg border px-4" onClick={() => void disable()}>{t("pushDisable")}</button>
+      </div>
+    );
+  }
+  return (
+    <div className="space-y-2">
+      <button type="button" disabled={state === "busy"} className="min-h-12 rounded-lg border px-4" onClick={() => void enable()}>{t("pushEnable")}</button>
+      {state === "failed" && <p role="status">{t("pushUnavailable")} {t("pushIosHint")}</p>}
     </div>
   );
 }
