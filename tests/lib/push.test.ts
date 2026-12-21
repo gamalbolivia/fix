@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, test, vi } from "vitest";
-import { markRead, subscribePush, type PushDeps } from "@/lib/push";
+import { markRead, pushIsOn, subscribePush, unsubscribePush, type PushDeps } from "@/lib/push";
 
 const base = (over: Partial<PushDeps> = {}): PushDeps => ({
   supported: () => true,
@@ -8,6 +8,8 @@ const base = (over: Partial<PushDeps> = {}): PushDeps => ({
   requestPermission: async () => "granted",
   subscribe: async () => ({ endpoint: "https://push.test/abc" }),
   save: vi.fn(async () => {}),
+  existing: async () => null,
+  remove: vi.fn(async () => {}),
   ...over,
 });
 
@@ -38,6 +40,26 @@ describe("subscribePush", () => {
 
   test("push is optional: any failure returns false instead of throwing", async () => {
     expect(await subscribePush(base({ subscribe: async () => { throw new Error("no vapid"); } }))).toBe(false);
+  });
+});
+
+describe("pushIsOn y unsubscribePush", () => {
+  const sub = { endpoint: "https://push.test/abc" };
+  test("un teléfono ya suscrito se reconoce y se vuelve a guardar para la sesión actual", async () => {
+    const d = base({ permission: () => "granted", existing: async () => sub });
+    expect(await pushIsOn(d)).toBe(true);
+    expect(d.save).toHaveBeenCalledWith(sub);
+  });
+  test("sin permiso, sin suscripción o si no se pudo guardar, no dice que está activo", async () => {
+    expect(await pushIsOn(base({ existing: async () => sub }))).toBe(false);
+    expect(await pushIsOn(base({ permission: () => "granted" }))).toBe(false);
+    expect(await pushIsOn(base({ permission: () => "granted", existing: async () => sub, save: async () => { throw new Error("x"); } }))).toBe(false);
+  });
+  test("desactivar borra la suscripción; si falla, lo dice", async () => {
+    const d = base({ existing: async () => sub });
+    expect(await unsubscribePush(d)).toBe(true);
+    expect(d.remove).toHaveBeenCalledWith(sub);
+    expect(await unsubscribePush(base({ existing: async () => sub, remove: async () => { throw new Error("x"); } }))).toBe(false);
   });
 });
 

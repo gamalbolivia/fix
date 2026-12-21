@@ -26,7 +26,7 @@ const patchSchema = z.object({
   resolutionPhotoPath: z.string().regex(/^resolution\/[\w-]+\/[\w-]+\.jpg$/).optional(),
 }).refine((v) => v.status !== undefined || v.areaId !== undefined, "empty");
 
-type Result = { status: number; body: Record<string, unknown> };
+type Result = { status: number; body: Record<string, unknown>; statusChanged?: boolean };
 
 export async function updateReport(input: unknown, reportId: string, staff: Staff, repo: PanelRepo): Promise<Result> {
   const parsed = patchSchema.safeParse(input);
@@ -54,7 +54,7 @@ export async function updateReport(input: unknown, reportId: string, staff: Staf
   if (!change.note) delete change.note;
   await repo.update(reportId, change);
   if (resolutionPhotoPath && repo.addResolutionPhoto) await repo.addResolutionPhoto(reportId, resolutionPhotoPath);
-  return { status: 200, body: { ok: true } };
+  return { status: 200, body: { ok: true }, statusChanged: patch.status !== undefined && patch.status !== current.status };
 }
 
 const HEADERS = ["codigo", "categoria", "estado", "area", "creado", "resuelto"];

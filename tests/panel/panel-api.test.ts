@@ -47,6 +47,13 @@ describe("updateReport (PATCH /api/panel/reports/[id])", () => {
     expect((await updateReport({}, "r1", staff, repo())).status).toBe(400);
   });
 
+  test("solo un cambio real de estado dispara el aviso", async () => {
+    expect((await updateReport({ status: "asignado" }, "r1", staff, repo())).statusChanged).toBe(true);
+    expect((await updateReport({ status: "recibido" }, "r1", staff, repo())).statusChanged).toBe(false);
+    expect((await updateReport({ areaId: "a1" }, "r1", staff, repo())).statusChanged).toBe(false);
+    expect((await updateReport({ status: "resuelto" }, "r1", staff, repo())).statusChanged).toBeFalsy();
+  });
+
   test("status and area can change together", async () => {
     const r = repo();
     await updateReport({ status: "asignado", areaId: "a1" }, "r1", staff, r);

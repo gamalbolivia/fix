@@ -19,4 +19,9 @@ describe("FAQ", () => {
     expect(text).not.toContain("te avisaremos");
     expect(text).not.toContain("recibirás una notificación");
   });
+  test("explica cómo reabrir un reclamo que no se arregló", () => {
+    const item = FAQ.flatMap((s) => s.items).find((i) => i.q.includes("marcó como resuelto"));
+    expect(item?.a).toContain("No, sigue igual");
+    expect(item?.a).not.toMatch(/no hay un botón/i);
+  });
 });

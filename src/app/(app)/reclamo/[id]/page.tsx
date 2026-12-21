@@ -3,12 +3,13 @@ import { ConfirmFixClient } from "@/components/ConfirmFixClient";
 import { MiniMapClient } from "@/components/MiniMapClient";
 import { PhotoGallery } from "@/components/PhotoGallery";
 import { ShareCode } from "@/components/ShareCode";
+import { SupportedReportView } from "@/components/SupportedReportView";
 import { Timeline } from "@/components/Timeline";
 import { STATUS_COLOR } from "@/domain/nearby-view";
 import type { ReportStatus } from "@/domain/status";
 import { t } from "@/i18n";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { parsePoint, reportEvents, signedPhotos } from "@/server/report-detail";
+import { parsePoint, reportEvents, signedPhotos, supportedReport } from "@/server/report-detail";
 
 export default async function ReclamoPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -17,7 +18,13 @@ export default async function ReclamoPage({ params }: { params: Promise<{ id: st
     .select("id, tracking_code, description, status, location, fix_confirmed, categories(label_es), areas(name)")
     .eq("id", id).maybeSingle();
   if (error) return <main className="p-4"><p role="alert">{t("loadFailed")}</p></main>;
-  if (!report) notFound();
+  if (!report) {
+    // No es suyo: quizá se sumó con "Me afecta también".
+    const supported = await supportedReport(supabase, id).catch(() => undefined);
+    if (supported === undefined) return <main className="p-4"><p role="alert">{t("loadFailed")}</p></main>;
+    if (!supported) notFound();
+    return <SupportedReportView report={supported} />;
+  }
   const [events, photos] = await Promise.all([reportEvents(supabase, id), signedPhotos(supabase, id)]);
   const status = report.status as ReportStatus;
   const point = parsePoint(report.location);
