@@ -54,6 +54,16 @@ describe("service worker: avisos", () => {
     sw.listeners.push({ data: { json: () => ({ title: "FixMyCity", body: "Tu reclamo cambió", url: "/reclamo/r1" }) }, waitUntil() {} });
     expect(sw.self.registration.showNotification).toHaveBeenCalledWith("FixMyCity", expect.objectContaining({ body: "Tu reclamo cambió", data: { url: "/reclamo/r1" } }));
   });
+  test.each([[true, async () => {}], [false, async () => { throw new Error("sin permiso"); }]])("avisa a la página si se pudo mostrar: %s", async (shown, show) => {
+    const sw = loadSw();
+    const postMessage = vi.fn();
+    sw.self.clients.matchAll = (async () => [{ postMessage }]) as never;
+    sw.self.registration.showNotification = vi.fn(show);
+    let work: Promise<unknown> | undefined;
+    sw.listeners.push({ data: { json: () => ({}) }, waitUntil: (p: Promise<unknown>) => { work = p; } });
+    await work;
+    expect(postMessage).toHaveBeenCalledWith({ type: "push-received", shown });
+  });
   test("un aviso ilegible no rompe nada", () => {
     const sw = loadSw();
     sw.listeners.push({ data: { json: () => { throw new Error("x"); } }, waitUntil() {} });

@@ -29,9 +29,11 @@ self.addEventListener("sync", (e) => {
 self.addEventListener("push", (e) => {
   let data = {};
   try { data = e.data ? e.data.json() : {}; } catch { /* aviso sin contenido legible */ }
+  // Avisa también a la página abierta, para que «Probar aviso» sepa si llegó y si se pudo mostrar.
+  const tell = (shown) => self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((cs) => cs.forEach((c) => c.postMessage({ type: "push-received", shown })));
   e.waitUntil(self.registration.showNotification(data.title || "FixMyCity", {
     body: data.body || "Hay novedades en un reclamo.", icon: "/icon-192.png", lang: "es", data: { url: data.url || "/notificaciones" },
-  }));
+  }).then(() => tell(true), () => tell(false)));
 });
 self.addEventListener("notificationclick", (e) => {
   e.notification.close();

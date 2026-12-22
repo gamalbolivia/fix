@@ -28,7 +28,8 @@ test("la nota de voz se puede reproducir, y si falla se dice", () => {
 describe("PushToggle", () => {
   const deps = (over: Partial<PushDeps> = {}): PushDeps => ({
     supported: () => true, permission: () => "default", requestPermission: async () => "granted",
-    subscribe: async () => ({ endpoint: "https://p.test/a" }), save: async () => {}, existing: async () => null, remove: async () => {}, ...over,
+    subscribe: async () => ({ endpoint: "https://p.test/a" }), save: async () => {}, existing: async () => null, remove: async () => {},
+    wanted: () => false, setWanted: () => {}, sendTest: async () => {}, waitForPush: async () => "shown", ...over,
   });
   test("al activar dice que quedó activo y permite desactivar", async () => {
     render(<PushToggle deps={() => deps()} />);
@@ -36,6 +37,30 @@ describe("PushToggle", () => {
     expect(await screen.findByText(/avisos activados/i)).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /desactivar/i }));
     expect(await screen.findByRole("button", { name: /^activar avisos/i })).toBeInTheDocument();
+  });
+  test.each([
+    ["bloqueado", { permission: () => "denied" as const }, /bloqueadas/i],
+    ["sin respuesta", { requestPermission: async () => "default" as const }, /falta tu permiso/i],
+    ["navegador sin avisos", { supported: () => false }, /en iphone/i],
+  ])("cada causa tiene su mensaje: %s", async (_, over, message) => {
+    render(<PushToggle deps={() => deps(over)} />);
+    fireEvent.click(screen.getByRole("button", { name: /activar avisos/i }));
+    expect(await screen.findByText(message)).toBeInTheDocument();
+  });
+  test("si el navegador quitó el permiso, avisa al abrir y permite activar otra vez", async () => {
+    render(<PushToggle deps={() => deps({ wanted: () => true })} />);
+    expect(await screen.findByText(/quitó el permiso/i)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /^activar avisos/i })).toBeInTheDocument();
+  });
+  test("«Probar aviso» dice si llegó o no", async () => {
+    const on = { permission: () => "granted" as const, existing: async () => ({ endpoint: "https://p.test/a" }) };
+    const { unmount } = render(<PushToggle deps={() => deps(on)} />);
+    fireEvent.click(await screen.findByRole("button", { name: /probar aviso/i }));
+    expect(await screen.findByText(/llegó a este teléfono/i)).toBeInTheDocument();
+    unmount();
+    render(<PushToggle deps={() => deps({ ...on, waitForPush: async () => "none" })} />);
+    fireEvent.click(await screen.findByRole("button", { name: /probar aviso/i }));
+    expect(await screen.findByText(/no llegó a este teléfono/i)).toBeInTheDocument();
   });
   test("si no se pudo guardar, no dice que quedó activo", async () => {
     render(<PushToggle deps={() => deps({ save: async () => { throw new Error("x"); } })} />);
