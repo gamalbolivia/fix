@@ -13,7 +13,7 @@ export default async function ReportarPage({ searchParams }: { searchParams: Pro
       <div className="fix-sign !py-3">
         <p className="text-lg font-black leading-tight">{t("tagline")}</p>
       </div>
-      <h1 className="text-2xl font-bold">{t("reportTitle")}</h1>
+      <h1 className="sr-only">{t("reportTitle")}</h1>
       <ReportScreen categories={categories} initialLocation={initialLocation} />
       <p className="text-xs opacity-80">{t("brandLine")} · <a href="/privacidad" className="underline">{t("privacyTitle")}</a></p>
     </main>
