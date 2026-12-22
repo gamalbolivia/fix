@@ -61,6 +61,15 @@ describe("FIX brand", () => {
     expect(readFileSync("public/icon.svg", "utf8")).toContain(colors.light.primary);
   });
 
+  test("the wrench is white inside the yellow pin, in the header logo and in every icon", () => {
+    for (const f of ["src/components/Logo.tsx", "src/app/icon.svg", "public/icon.svg"]) {
+      const svg = readFileSync(f, "utf8");
+      expect(svg, f).toMatch(/<path d="M510 980[^"]*" fill="#FFC400"\/>/);
+      expect(svg, f).toMatch(/<circle [^>]*fill="#FFFFFF"\/>/);
+      expect(svg, f).toMatch(/<path d="M440 480[^"]*" fill="#FFFFFF"\/>/);
+    }
+  });
+
   test("no hard-coded old blue remains outside the status palette", () => {
     const offenders = walk("src").filter((f) => !f.endsWith("nearby-view.ts") && /#0B5FFF|#5B9BFF/i.test(readFileSync(f, "utf8")));
     expect(offenders).toEqual([]);
