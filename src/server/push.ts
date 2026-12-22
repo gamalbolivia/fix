@@ -22,8 +22,9 @@ export function vapidSender(env: Record<string, string | undefined> = process.en
   const privateKey = env.VAPID_PRIVATE_KEY;
   if (!publicKey || !privateKey) return null;
   const vapidDetails = { subject: env.VAPID_SUBJECT || "https://fix-kaia-80b9.vercel.app", publicKey, privateKey };
+  // Prioridad alta: con la normal, Android puede retener el aviso mientras la pantalla está apagada.
   return async (t, payload) => {
-    await sendNotification({ endpoint: t.endpoint, keys: { p256dh: t.p256dh, auth: t.auth } }, payload, { vapidDetails, TTL: 86_400, timeout: 8_000 });
+    await sendNotification({ endpoint: t.endpoint, keys: { p256dh: t.p256dh, auth: t.auth } }, payload, { vapidDetails, TTL: 86_400, timeout: 8_000, urgency: "high" });
   };
 }
 

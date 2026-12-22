@@ -1,5 +1,8 @@
 import { describe, expect, test, vi } from "vitest";
+import { sendNotification } from "web-push";
 import { isPushEndpoint, pushStatusChange, vapidSender } from "@/server/push";
+
+vi.mock("web-push", () => ({ sendNotification: vi.fn(async () => ({})) }));
 
 const target = (endpoint: string) => ({ endpoint, p256dh: "p", auth: "a", message: "Tu reclamo FIX-ABC123 cambió a: Asignado." });
 const db = (targets: unknown[]) => ({ rpc: vi.fn(async (name: string, _args?: unknown) => ({ data: name === "push_targets" ? targets : null, error: null })) });
@@ -41,3 +44,8 @@ test.each([
   ["https://updates.push.services.mozilla.com/wpush/v2/x", true], ["https://wns2-bl2p.notify.windows.com/w/?t=1", true],
   ["http://fcm.googleapis.com/x", false], ["https://fcm.googleapis.com:8443/x", false], ["https://fcm.googleapis.com.evil.test/", false], ["nada", false],
 ])("isPushEndpoint(%s) es %s", (url, ok) => { expect(isPushEndpoint(url)).toBe(ok); });
+
+test("el envío real sale con prioridad alta, para que Android no lo retenga con la pantalla apagada", async () => {
+  await vapidSender({ NEXT_PUBLIC_VAPID_PUBLIC_KEY: "pub", VAPID_PRIVATE_KEY: "priv" })!(target("https://fcm.googleapis.com/fcm/send/1"), "{}");
+  expect(sendNotification).toHaveBeenCalledWith(expect.objectContaining({ endpoint: "https://fcm.googleapis.com/fcm/send/1" }), "{}", expect.objectContaining({ urgency: "high" }));
+});
