@@ -1,6 +1,6 @@
 import { describe, expect, test, vi } from "vitest";
 import { sendNotification } from "web-push";
-import { isPushEndpoint, pushStatusChange, vapidSender } from "@/server/push";
+import { isPushEndpoint, pushStatusChange, sendTestPush, vapidSender } from "@/server/push";
 
 vi.mock("web-push", () => ({ sendNotification: vi.fn(async () => ({})) }));
 
@@ -48,4 +48,24 @@ test.each([
 test("el envío real sale con prioridad alta, para que Android no lo retenga con la pantalla apagada", async () => {
   await vapidSender({ NEXT_PUBLIC_VAPID_PUBLIC_KEY: "pub", VAPID_PRIVATE_KEY: "priv" })!(target("https://fcm.googleapis.com/fcm/send/1"), "{}");
   expect(sendNotification).toHaveBeenCalledWith(expect.objectContaining({ endpoint: "https://fcm.googleapis.com/fcm/send/1" }), "{}", expect.objectContaining({ urgency: "high" }));
+});
+
+describe("sendTestPush", () => {
+  const sub = { endpoint: "https://fcm.googleapis.com/fcm/send/1", keys: { p256dh: "p", auth: "a" } };
+  test("envía un texto fijo al teléfono que lo pide", async () => {
+    const send = vi.fn(async (_t: unknown, _p: string) => {});
+    expect(await sendTestPush({ ...sub, message: "otro texto" }, send)).toBe(200);
+    expect(send.mock.calls[0]![1]).toContain("Aviso de prueba");
+    expect(send.mock.calls[0]![1]).not.toContain("otro texto");
+  });
+  test("rechaza datos incompletos y direcciones que no son de un servicio de avisos", async () => {
+    const send = vi.fn(async () => {});
+    for (const b of [null, {}, { endpoint: sub.endpoint }, { ...sub, endpoint: "https://evil.test/x" }]) expect(await sendTestPush(b, send)).toBe(400);
+    expect(send).not.toHaveBeenCalled();
+  });
+  test("distingue teléfono dado de baja, falla del envío y falta de claves", async () => {
+    expect(await sendTestPush(sub, async () => { throw { statusCode: 410 }; })).toBe(410);
+    expect(await sendTestPush(sub, async () => { throw { statusCode: 403 }; })).toBe(502);
+    expect(await sendTestPush(sub, null)).toBe(503);
+  });
 });
