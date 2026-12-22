@@ -140,7 +140,7 @@ export const es = {
   privacyDataTitle: "Qué datos recibimos",
   privacyData: "El celular o correo que dejes de forma opcional para seguimiento; la ubicación que marcas en el mapa o que nos da tu teléfono si lo permites; las fotos, la nota de voz y la descripción que adjuntas a cada reclamo. Si activas los avisos, también guardamos el identificador que tu navegador crea para enviarlos.",
   privacySeeTitle: "Quién los ve",
-  privacySee: "El personal del municipio al que pertenece el reclamo ve todo el contenido para poder atenderlo. Otras personas que usan FixMyCity solo ven la categoría, el estado y la ubicación aproximada de los reclamos cercanos, nunca tu nombre, tu correo, tu descripción ni tus fotos.",
+  privacySee: "El personal del municipio al que pertenece el reclamo ve todo el contenido para poder atenderlo. Otras personas que usan FixMyCity solo ven la categoría, el estado y la ubicación aproximada de los reclamos cercanos, nunca tu nombre, tu correo, tu descripción ni tus fotos. Cuando un municipio activa el envío por correo, mandamos a su correo institucional la foto, el lugar y la descripción del reclamo mediante el servicio Brevo; tu celular o correo no va en ese mensaje.",
   privacyGaiaTitle: "Cómo usa GAIA tus fotos",
   privacyGaia: "Para sugerir una categoría, GAIA envía tu foto a un modelo de inteligencia artificial mediante un enlace temporal que caduca en minutos. La sugerencia es solo una ayuda: tú decides la categoría. Si la foto muestra personas, FixMyCity no las identifica.",
   privacyOfflineTitle: "Sin conexión",
