@@ -25,7 +25,7 @@ export const FAQ: FaqSection[] = [
     title: "Seguimiento",
     items: [
       { q: "¿Cómo sé si mi reclamo avanzó?", a: "Entra a «Mis reclamos» desde el mismo teléfono y abre el reclamo con tu código. Verás cada cambio de estado con su fecha." },
-      { q: "¿Qué significan los estados?", a: "Recibido: llegó al municipio. Asignado: lo tiene un área. En proceso: están trabajando en él. Resuelto: se arregló. No procede: el municipio lo cerró porque no le corresponde o no se pudo atender." },
+      { q: "¿Qué significan los estados?", a: "Recibido: tu reclamo quedó registrado en FixMyCity y espera que el municipio lo asigne. Asignado: lo tiene un área. En proceso: están trabajando en él. Resuelto: se arregló. No procede: el municipio lo cerró porque no le corresponde o no se pudo atender." },
       { q: "¿Qué hago si mi problema no se arregló?", a: "Mira el mapa de «Cerca de mí»: si ya existe un reclamo igual, toca «Me afecta también» para sumar tu apoyo. Los reclamos sin novedades por más de 30 días se marcan para su revisión." },
       { q: "¿Alguien lo marcó como resuelto y no se arregló?", a: "Abre el reclamo en «Mis reclamos» y, en «¿Se arregló?», toca «No, sigue igual». El reclamo vuelve a «En proceso» y el municipio lo ve marcado en su panel. Solo puede hacerlo quien lo reportó; si te sumaste con «Me afecta también», haz un reporte nuevo con una foto actual." },
     ],
