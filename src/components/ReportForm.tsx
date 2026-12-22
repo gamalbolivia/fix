@@ -233,7 +233,6 @@ export function ReportForm({ categories, deps, initialLocation = null }: { categ
   const sending = phase.name === "sending";
   return (
     <form onSubmit={(e) => { e.preventDefault(); void onSubmit(); }} className="space-y-6">
-      <p className="rounded-lg border p-3 text-sm">{t("emergencyNote")}</p>
       <div className="space-y-1">
         <div className="flex gap-1" role="progressbar" aria-label={t("formProgress")} aria-valuemin={0} aria-valuemax={3} aria-valuenow={doneCount}>
           {/* La barra se llena de izquierda a derecha según cuántos pasos están listos, no según cuál. */}
@@ -289,6 +288,7 @@ export function ReportForm({ categories, deps, initialLocation = null }: { categ
       <button type="submit" disabled={!ready || sending} className={`fix-btn w-full ${sending ? "fix-sending" : ""}`}>
         {sending ? t("sending") : t("sendReport")}
       </button>
+      <p className="rounded-lg border p-3 text-sm">{t("emergencyNote")}</p>
     </form>
   );
 }
