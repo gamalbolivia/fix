@@ -62,18 +62,21 @@ export async function unsubscribePush(deps: PushDeps): Promise<boolean> {
   }
 }
 
+/** Cómo terminó el intento de activar: cada causa se arregla de otra manera, así que la pantalla la dice. */
+export type PushResult = "on" | "unsupported" | "blocked" | "dismissed" | "failed";
+
 /** Aviso push opcional: la bandeja interna funciona igual si el ciudadano no lo activa. Nunca lanza. */
-export async function subscribePush(deps: PushDeps): Promise<boolean> {
+export async function subscribePush(deps: PushDeps): Promise<PushResult> {
   try {
-    if (!deps.supported()) return false;
+    if (!deps.supported()) return "unsupported";
     let permission = deps.permission();
-    if (permission === "denied") return false;
-    if (permission !== "granted") permission = await deps.requestPermission();
-    if (permission !== "granted") return false;
+    if (permission === "default") permission = await deps.requestPermission();
+    if (permission === "denied") return "blocked";
+    if (permission !== "granted") return "dismissed";
     await deps.save(await deps.subscribe());
-    return true;
+    return "on";
   } catch {
-    return false;
+    return "failed";
   }
 }
 

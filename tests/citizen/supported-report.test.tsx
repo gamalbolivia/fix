@@ -37,6 +37,15 @@ describe("PushToggle", () => {
     fireEvent.click(screen.getByRole("button", { name: /desactivar/i }));
     expect(await screen.findByRole("button", { name: /^activar avisos/i })).toBeInTheDocument();
   });
+  test.each([
+    ["bloqueado", { permission: () => "denied" as const }, /bloqueadas/i],
+    ["sin respuesta", { requestPermission: async () => "default" as const }, /falta tu permiso/i],
+    ["navegador sin avisos", { supported: () => false }, /en iphone/i],
+  ])("cada causa tiene su mensaje: %s", async (_, over, message) => {
+    render(<PushToggle deps={() => deps(over)} />);
+    fireEvent.click(screen.getByRole("button", { name: /activar avisos/i }));
+    expect(await screen.findByText(message)).toBeInTheDocument();
+  });
   test("si no se pudo guardar, no dice que quedó activo", async () => {
     render(<PushToggle deps={() => deps({ save: async () => { throw new Error("x"); } })} />);
     fireEvent.click(screen.getByRole("button", { name: /activar avisos/i }));

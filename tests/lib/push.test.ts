@@ -14,32 +14,38 @@ const base = (over: Partial<PushDeps> = {}): PushDeps => ({
 });
 
 describe("subscribePush", () => {
-  test("returns false without asking when the browser has no push support", async () => {
+  test("says unsupported without asking when the browser has no push support", async () => {
     const requestPermission = vi.fn();
-    expect(await subscribePush(base({ supported: () => false, requestPermission }))).toBe(false);
+    expect(await subscribePush(base({ supported: () => false, requestPermission }))).toBe("unsupported");
     expect(requestPermission).not.toHaveBeenCalled();
   });
 
-  test("returns false and saves nothing when the citizen denies permission", async () => {
+  test("says blocked and saves nothing when the citizen denies permission", async () => {
     const d = base({ requestPermission: async () => "denied" });
-    expect(await subscribePush(d)).toBe(false);
+    expect(await subscribePush(d)).toBe("blocked");
+    expect(d.save).not.toHaveBeenCalled();
+  });
+
+  test("closing the prompt without answering is not the same as blocking it", async () => {
+    const d = base({ requestPermission: async () => "default" });
+    expect(await subscribePush(d)).toBe("dismissed");
     expect(d.save).not.toHaveBeenCalled();
   });
 
   test("a previously denied permission is not asked again", async () => {
     const requestPermission = vi.fn();
-    expect(await subscribePush(base({ permission: () => "denied", requestPermission }))).toBe(false);
+    expect(await subscribePush(base({ permission: () => "denied", requestPermission }))).toBe("blocked");
     expect(requestPermission).not.toHaveBeenCalled();
   });
 
-  test("saves the subscription when granted and returns true", async () => {
+  test("saves the subscription when granted and says it is on", async () => {
     const d = base();
-    expect(await subscribePush(d)).toBe(true);
+    expect(await subscribePush(d)).toBe("on");
     expect(d.save).toHaveBeenCalledWith({ endpoint: "https://push.test/abc" });
   });
 
-  test("push is optional: any failure returns false instead of throwing", async () => {
-    expect(await subscribePush(base({ subscribe: async () => { throw new Error("no vapid"); } }))).toBe(false);
+  test("push is optional: any failure is reported instead of throwing", async () => {
+    expect(await subscribePush(base({ subscribe: async () => { throw new Error("no vapid"); } }))).toBe("failed");
   });
 });
 
