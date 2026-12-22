@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { t } from "@/i18n";
-import { browserPush, markRead, pushIsOn, subscribePush, unsubscribePush, type PushDeps, type PushResult } from "@/lib/push";
+import { browserPush, markRead, pushStatus, subscribePush, testPush, unsubscribePush, type PushDeps, type PushResult, type PushTest } from "@/lib/push";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { NotificationList, type NotificationItem } from "./NotificationList";
 
@@ -16,19 +16,27 @@ export function NotificationsScreen({ items }: { items: NotificationItem[] }) {
   );
 }
 
-const FAILURE = { unsupported: "pushUnsupported", blocked: "pushBlocked", dismissed: "pushDismissed", failed: "pushUnavailable" } as const;
+const FAILURE = { unsupported: "pushUnsupported", blocked: "pushBlocked", dismissed: "pushDismissed", failed: "pushUnavailable", revoked: "pushRevoked" } as const;
+
+const TEST = { shown: "pushTestShown", blocked: "pushTestBlocked", none: "pushTestNone", failed: "pushTestFailed" } as const;
 
 export function PushToggle({ deps }: { deps: () => PushDeps }) {
-  const [state, setState] = useState<"off" | "busy" | PushResult>("off");
+  const [state, setState] = useState<"off" | "busy" | "revoked" | PushResult>("off");
+  const [test, setTest] = useState<"idle" | "waiting" | PushTest>("idle");
   useEffect(() => {
     let alive = true;
-    void pushIsOn(deps()).then((on) => { if (alive && on) setState("on"); });
+    void pushStatus(deps()).then((now) => { if (alive && now !== "off") setState(now); });
     return () => { alive = false; };
     // Solo al abrir la pantalla.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  async function tryIt() {
+    setTest("waiting");
+    setTest(await testPush(deps()));
+  }
   async function enable() {
+    setTest("idle");
     setState("busy");
     setState(await subscribePush(deps()));
   }
@@ -41,7 +49,11 @@ export function PushToggle({ deps }: { deps: () => PushDeps }) {
     return (
       <div className="space-y-2">
         <p role="status">{t("pushEnabled")}</p>
-        <button type="button" className="min-h-12 rounded-lg border px-4" onClick={() => void disable()}>{t("pushDisable")}</button>
+        <div className="flex flex-wrap gap-2">
+          <button type="button" disabled={test === "waiting"} className="min-h-12 rounded-lg border px-4" onClick={() => void tryIt()}>{t("pushTest")}</button>
+          <button type="button" className="min-h-12 rounded-lg border px-4" onClick={() => void disable()}>{t("pushDisable")}</button>
+        </div>
+        {test !== "idle" && <p role="status">{t(test === "waiting" ? "pushTestWaiting" : TEST[test])}</p>}
       </div>
     );
   }
