@@ -43,9 +43,10 @@ async function fill({ category }: { category?: string } = {}) {
 }
 
 describe("ReportForm", () => {
-  test("the emergency notice is always visible", () => {
+  test("the emergency notice is shown from the start, right below the Send button", () => {
     render(<ReportForm categories={categories} deps={deps} />);
-    expect(screen.getByText(/no atiende emergencias/i)).toBeInTheDocument();
+    const notice = screen.getByText(/no atiende emergencias/i);
+    expect(screen.getByRole("button", { name: /enviar reporte/i }).nextElementSibling).toBe(notice);
   });
 
   test("GAIA suggests the category and the description from the photo", async () => {
